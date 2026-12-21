@@ -1,0 +1,179 @@
+# Inventario y almacén
+
+Contexto de la etapa 1 del SaaS: controlar el stock de una empresa por ubicación, con catálogo compartido, precios por volumen y trazabilidad de cada cambio.
+
+## Organización
+
+**Empresa**:
+El negocio que usa el sistema. Es el límite de aislamiento: catálogo, ubicaciones y usuarios no se comparten entre empresas.
+_Avoid_: negocio, cuenta, tenant
+
+**Usuario**:
+Persona autenticada que pertenece a una o más **empresas**, con un **rol** en cada una.
+_Avoid_: empleado, miembro, cuenta
+
+**Rol**:
+Permiso de un **usuario** dentro de una **empresa**: administrador, vendedor o almacenero. Una empresa no puede quedarse sin administrador activo: no se puede desactivar ni quitar el rol al último administrador activo, y se valida en la base de datos.
+_Avoid_: perfil, tipo de usuario
+
+**Acceso pendiente**:
+Asignación de un **rol** a un correo que todavía no se registró o verificó; se activa cuando el correo se verifica.
+_Avoid_: invitación (no hay invitaciones por email)
+
+**Ver costos**:
+Permiso por **usuario** y **empresa** que habilita ver el **costo** del producto y el costo copiado en los **movimientos**, también en **Almacén**; el administrador lo tiene siempre, el almacenero solo si se le activa y el vendedor nunca. No habilita editarlo.
+_Avoid_: acceso a costos, permiso de costo
+
+**Vender**:
+Permiso por **usuario** y **empresa** que habilita registrar **ventas** desde la **ubicación activa**, sea tienda o almacén; el administrador y el vendedor lo tienen siempre, el almacenero solo si se le activa.
+_Avoid_: permiso de venta, cajero
+
+## Ubicaciones
+
+**Ubicación de stock**:
+Lugar de una **empresa** donde se guarda **stock**: un **almacén** o una **tienda**. No se desactiva con stock, con un conteo abierto ni si es la ubicación principal de algún usuario; primero se retira o transfiere el stock, se cancela o confirma el conteo y se reasigna el usuario.
+_Avoid_: sucursal, local, depósito, bodega, ubicación (a secas)
+
+**Almacén**:
+**Ubicación de stock** destinada a guardar mercadería; su pantalla no muestra precios de venta, solo el **costo** si el usuario tiene el permiso **Ver costos**.
+_Avoid_: depósito, bodega
+
+**Tienda**:
+**Ubicación de stock** destinada a la venta. Una empresa puede tener varias.
+_Avoid_: sucursal, local, punto de venta
+
+**Ubicación activa**:
+La **ubicación de stock** seleccionada en pantalla; define qué **stock** y qué resumen se muestran.
+_Avoid_: ubicación actual, sucursal actual
+
+**Ubicación principal**:
+La **ubicación de stock** asignada a un **usuario** como vista por defecto.
+_Avoid_: sede, sucursal del usuario
+
+**Posición**:
+Texto libre que indica dónde está un **producto** dentro de una **ubicación de stock** (por ejemplo, "estante A3"). Es por producto y por ubicación.
+_Avoid_: ubicación (a secas), lugar, casillero
+
+## Catálogo
+
+**Catálogo**:
+Conjunto de **productos** de una **empresa**, compartido por todas sus **ubicaciones**.
+_Avoid_: inventario (para el catálogo)
+
+**Producto**:
+Artículo del **catálogo** con nombre, foto, código de barras, **categoría**, **proveedor**, **costo**, **niveles de precio**, **stock mínimo** y **controla vencimiento**. Su **stock** se guarda por **ubicación de stock**. No se desactiva mientras tenga **stock** en cualquier ubicación o **lote**.
+_Avoid_: artículo, ítem, mercadería
+
+**Controla vencimiento**:
+Atributo del **producto**, apagado por defecto, que hace que su **stock** se maneje por **lote** y que las **entradas** pidan fecha.
+_Avoid_: perecedero, maneja lotes
+
+**Categoría**:
+Clasificación de **productos** que puede tener **subcategorías**. Un producto pertenece a una sola.
+_Avoid_: rubro, familia, tipo
+
+**Subcategoría**:
+Segundo nivel de clasificación dentro de una **categoría**.
+_Avoid_: categoría hija
+
+**Proveedor**:
+Persona o empresa que abastece **productos**. Cada producto tiene uno principal.
+_Avoid_: distribuidor, vendedor
+
+**Nivel de precio**:
+Regla "desde X unidades, el precio por unidad es Y", configurada por producto. Rige para todas las unidades de la línea y se aplica el nivel más alto alcanzado.
+_Avoid_: descuento, tarifa, escala, precio mayorista
+
+**Precio unitario**:
+Precio de una unidad de un **producto** según el **nivel de precio** aplicable. Se registra con precisión menor al centavo; los totales se redondean al centavo.
+_Avoid_: precio de lista
+
+**Precio base**:
+**Precio unitario** del nivel que empieza en 1 unidad.
+_Avoid_: precio normal, precio de lista
+
+**Botón de venta rápida**:
+Atajo configurable por **producto** que fija una cantidad (por ejemplo, "docena" = 12).
+_Avoid_: acceso rápido, preset
+
+**Costo**:
+Precio de compra vigente de un **producto**, en centavos. Solo el administrador lo edita; verlo depende del permiso **Ver costos**.
+_Avoid_: precio de compra
+
+## Stock
+
+**Stock**:
+Cantidad de un **producto** en una **ubicación de stock**, separada por **lote** cuando el producto **controla vencimiento**. Solo cambia mediante **movimientos**.
+_Avoid_: existencia, cantidad disponible
+
+**Lote**:
+Unidades de un **producto** en una **ubicación de stock** que comparten fecha de vencimiento y, opcionalmente, código de lote. Solo existe en productos que **controlan vencimiento**.
+_Avoid_: partida, batch
+
+**Vencido**:
+**Lote** cuya fecha de vencimiento ya pasó. No se vende; sale con **salida** motivo "Vencido" o "Devolución a proveedor", y se transfiere solo con motivo "Devolución a almacén" y aviso.
+_Avoid_: caducado, expirado
+
+**Próximo vencimiento**:
+Fecha de vencimiento vigente más próxima de un **producto** en una **ubicación de stock**. Si además hay **vencidos**, se muestra también el aviso "Vencido".
+_Avoid_: fecha de caducidad
+
+**Movimiento**:
+Registro de un cambio de **stock** con producto, **lote** cuando corresponda, ubicación, cantidad, usuario, **motivo** y fecha. Tipos: **entrada**, **salida**, **ajuste**, **transferencia** y **anulación**; la **transferencia** agrupa varias líneas por producto-lote.
+_Avoid_: transacción, operación, cambio
+
+**Motivo**:
+Razón registrada en un **movimiento**, elegida de una lista por tipo; cuando es "Otro" exige texto libre. Desactivar un motivo registra usuario y fecha, y los movimientos antiguos lo siguen mostrando.
+_Avoid_: razón, causa, nota
+
+**Entrada**:
+**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial".
+_Avoid_: ingreso, compra (como tipo)
+
+**Salida**:
+**Movimiento** que reduce el **stock** de una ubicación con un **motivo** (por ejemplo, dañado, vencido, consumo interno, devolución a proveedor).
+_Avoid_: baja, descargo
+
+**Venta**:
+**Salida** generada por el punto de venta, con **motivo** de sistema "Venta". Se implementa en la etapa de ventas.
+_Avoid_: pedido, factura
+
+**Ajuste**:
+**Movimiento** que corrige el **stock** de una ubicación por un **conteo físico** o una corrección manual.
+_Avoid_: regularización, corrección
+
+**Transferencia**:
+Operación atómica con una cabecera y una línea por producto-**lote** que resta **stock** de una ubicación y lo suma en otra. La anulación revierte toda la operación o nada.
+_Avoid_: traspaso, traslado, envío
+
+**Anulación**:
+**Movimiento** que revierte otro **movimiento**, o una **transferencia** completa, de forma atómica. El original queda marcado como anulado y no puede anularse dos veces.
+_Avoid_: cancelación, reverso, borrado
+
+**Conteo físico**:
+Sesión en una **ubicación de stock** donde se registran cantidades contadas y se generan **ajustes** por las diferencias. La diferencia de cada producto se calcula contra el **stock** que había al momento de contarlo. Si un producto entra en conflicto al confirmar, se bloquea solo ese producto, se permite recontarlo y el resto se confirma.
+_Avoid_: inventario físico, toma de inventario, auditoría
+
+**Stock mínimo**:
+Umbral por **producto** con el que se decide si el **stock** vigente de una ubicación está bajo.
+_Avoid_: punto de reorden, mínimo
+
+**Stock bajo**:
+Condición de una **ubicación de stock** cuyo **stock** vigente de un producto (sin **vencidos**) es menor o igual a su **stock mínimo**.
+_Avoid_: falta, escasez
+
+**Inventario**:
+Pantalla principal que muestra los **productos** y su **stock** en la **ubicación activa**.
+_Avoid_: inventario físico, conteo (para la pantalla)
+
+**Ganancia esperada**:
+Dinero que se obtendría si se vendiera todo el **stock** vigente de una ubicación al **precio base**, menos el **costo** actual; no cuenta lo **vencido**. La ve solo el administrador.
+_Avoid_: utilidad, margen
+
+**Total invertido**:
+Dinero que representa el **stock** de una ubicación valuado al **costo** actual, incluidos los **vencidos** hasta que se retiren.
+_Avoid_: valor de inventario, capital
+
+**Desactivar**:
+Sacar un registro del uso diario sin borrarlo; conserva su historial. La interfaz puede mostrarlo como "Eliminar". Desactivar un **usuario** registra quién y cuándo.
+_Avoid_: eliminar, borrar, dar de baja
