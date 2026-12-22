@@ -21,11 +21,11 @@ Permiso de un **usuario** dentro de una **empresa**: administrador, vendedor o a
 _Avoid_: perfil, tipo de usuario
 
 **Almacenero**:
-Usuario con rol de almacenero. Entra con los permisos **Ver costos** y **Vender** apagados, incluso al cambiar su rol a almacenero; el administrador puede activarlos después. Edita todos los datos del **producto** excepto **costo** y **niveles de precio**, puede activar **controla vencimiento** (apagarlo es solo del administrador) y registra **movimientos**; no desactiva productos, no ve **ganancia esperada** y no anula.
+Usuario con rol de almacenero. Entra con los permisos **Ver costos** y **Vender** apagados, incluso al cambiar su rol a almacenero; el administrador puede activarlos después. Edita todos los datos del **producto** excepto **costo** y **niveles de precio**, puede activar **controla vencimiento** (apagarlo es solo del administrador) y registra **movimientos**; no desactiva ni reactiva productos, no ve **ganancia esperada** y no anula.
 _Avoid_: bodeguero, encargado de almacén
 
 **Vendedor**:
-Usuario con rol de vendedor. Consulta **productos**, **niveles de precio** y **stock** solo de su ubicación, sin ver **costo**, el historial de **movimientos** ni la pantalla **Almacén**; siempre tiene el permiso **Vender** desde su ubicación y no modifica nada.
+Usuario con rol de vendedor. Consulta **productos** activos, **categorías**, **niveles de precio**, la **posición** de su ubicación y **stock** solo de su ubicación, sin ver **costo**, **proveedores**, **botones de venta rápida**, el historial de **movimientos** ni la pantalla **Almacén**; siempre tiene el permiso **Vender** desde su ubicación y no modifica nada.
 _Avoid_: cajero, dependiente
 
 **Acceso pendiente**:
@@ -73,23 +73,43 @@ Conjunto de **productos** de una **empresa**, compartido por todas sus **ubicaci
 _Avoid_: inventario (para el catálogo)
 
 **Producto**:
-Artículo del **catálogo** con nombre, foto, código de barras, **categoría**, **proveedor**, **costo**, **niveles de precio**, **stock mínimo** y **controla vencimiento**. Su **stock** se guarda por **ubicación de stock**. No se desactiva mientras tenga **stock** en cualquier ubicación o **lote**, y desactivarlo es solo del administrador.
+Artículo del **catálogo** con nombre, **foto**, **código de barras**, **SKU**, **categoría** y **subcategoría** opcional, **proveedor**, **costo**, **niveles de precio**, **stock mínimo**, **unidad de medida**, **botones de venta rápida**, **posición** y **controla vencimiento**. Su **stock** se guarda por **ubicación de stock**. No se desactiva mientras tenga **stock** en cualquier ubicación o **lote**, y desactivarlo o reactivarlo es solo del administrador. Su **SKU** y **código de barras** quedan reservados aunque esté desactivado. Si no tiene **stock mínimo** propio, usa el de la **empresa** y cambia con él.
 _Avoid_: artículo, ítem, mercadería
+
+**Foto del producto**:
+Imagen única del **producto** guardada en Storage privado, de máximo 2 MB, en formato jpg, png o webp.
+_Avoid_: imagen, thumbnail
+
+**SKU**:
+Código interno opcional del **producto**, único por **empresa** sin distinguir mayúsculas. El de un producto desactivado queda reservado.
+_Avoid_: código interno, referencia
+
+**Código de barras**:
+Código opcional de 8 a 14 dígitos único por **empresa**. El generado es un EAN-13 válido que empieza en 20. El de un producto desactivado queda reservado.
+_Avoid_: código, barras
+
+**Unidad de medida**:
+Lista fija de unidades del **producto**: unidad, caja, paquete, kg, litro o metro. No hay conversiones entre unidades y las cantidades son enteras.
+_Avoid_: unidad, medida, presentación
 
 **Controla vencimiento**:
 Atributo del **producto**, apagado por defecto, que hace que su **stock** se maneje por **lote** y que las **entradas** pidan fecha. El administrador o el **almacenero** pueden activarlo; apagarlo es solo del administrador.
 _Avoid_: perecedero, maneja lotes
 
 **Categoría**:
-Clasificación de **productos** que puede tener **subcategorías**. Un producto pertenece a una sola.
+Clasificación de **productos** que puede tener **subcategorías**. Un producto pertenece a una sola y puede quedar en una **categoría** sin **subcategoría**. Los nombres no se repiten en el mismo nivel y categoría principal, ignorando mayúsculas y tildes. Al desactivar una **categoría** se ocultan también sus **subcategorías**, pero los productos las conservan.
 _Avoid_: rubro, familia, tipo
 
+**Categoría principal**:
+**Categoría** de primer nivel a la que pertenece una **subcategoría**.
+_Avoid_: categoría padre, categoría raíz
+
 **Subcategoría**:
-Segundo nivel de clasificación dentro de una **categoría**.
+Segundo nivel de clasificación dentro de una **categoría**; es opcional para el **producto** y debe pertenecer a la **categoría** elegida.
 _Avoid_: categoría hija
 
 **Proveedor**:
-Persona o empresa que abastece **productos**. Cada producto tiene uno principal.
+Persona o empresa que abastece **productos**. Cada producto tiene uno principal. Lo crean, editan y desactivan administrador y **almacenero**; el **vendedor** no lo ve.
 _Avoid_: distribuidor, vendedor
 
 **Nivel de precio**:
@@ -183,7 +203,7 @@ Sesión en una **ubicación de stock** donde se registran cantidades contadas y 
 _Avoid_: inventario físico, toma de inventario, auditoría
 
 **Stock mínimo**:
-Umbral por **producto** con el que se decide si el **stock** vigente de una ubicación está bajo. El stock mínimo por defecto de una **empresa** es 0 y el administrador puede editarlo.
+Umbral por **producto** con el que se decide si el **stock** vigente de una ubicación está bajo. El stock mínimo por defecto de una **empresa** es 0 y el administrador puede editarlo; si el **producto** no tiene uno propio, usa el de la **empresa** y cambia cuando este cambia.
 _Avoid_: punto de reorden, mínimo
 
 **Stock bajo**:
@@ -207,5 +227,5 @@ Registro de solo agregar de cada desactivación y reactivación de membresías d
 _Avoid_: auditoría de bajas, log de cambios
 
 **Desactivar**:
-Sacar un registro del uso diario sin borrarlo; conserva su historial. La interfaz puede mostrarlo como "Eliminar". Desactivar o reactivar un **usuario** o una **ubicación de stock** registra quién y cuándo en el **historial de activaciones**.
+Sacar un registro del uso diario sin borrarlo; conserva su historial. La interfaz puede mostrarlo como "Eliminar". Desactivar o reactivar un **usuario** o una **ubicación de stock** registra quién y cuándo en el **historial de activaciones**. Desactivar o reactivar un **producto** es solo del administrador.
 _Avoid_: eliminar, borrar, dar de baja
