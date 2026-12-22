@@ -17,7 +17,7 @@ Flutter/Dart (web, Android, iOS) y Supabase (Postgres, Auth, RLS, Storage). Gest
 - Dinero en enteros (centavos). Nunca decimales flotantes. Excepción: el precio unitario se guarda en micro-bolivianos (6 decimales) según docs/adr/0001-precio-unitario-sub-centavo.md; los totales se calculan y se guardan en centavos enteros.
 - El stock solo cambia mediante movimientos registrados, con usuario, motivo y fecha. Nunca se edita la cantidad directamente.
 - Nada se borra: el catálogo se desactiva y los movimientos se anulan con motivo, usuario y fecha.
-- Los ids son UUID generados en el cliente, y las operaciones llevan clave de idempotencia para que reintentar no duplique. Excepción: las filas de `public.historial_activacion` generan su UUID en la base con `gen_random_uuid()`, porque solo las crean triggers.
+- Los ids son UUID generados en el cliente, y las operaciones llevan clave de idempotencia para que reintentar no duplique. Excepción: pueden generarse en la base con `gen_random_uuid()` las filas que crea la propia base mediante triggers y funciones (por ejemplo, `public.historial_activacion`, los motivos sembrados automáticamente y las líneas generadas internamente al anular o consolidar vencimientos).
 - Textos de la interfaz en español e inglés mediante archivos de localización. Ningún texto fijo en el código.
 - Colores, tipografía y estilo salen solo de `docs/diseno.md`. Si no existe o algo falta, no inventes: pregúntame.
 - Nunca usar `service_role` en la app. Secretos en `.env` (no versionado), con `.env.example`.

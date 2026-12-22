@@ -129,8 +129,12 @@ Atajo configurable por **producto** que fija una cantidad (por ejemplo, "docena"
 _Avoid_: acceso rápido, preset
 
 **Costo**:
-Precio de compra vigente de un **producto**, en centavos. Solo el administrador lo edita; verlo depende del permiso **Ver costos**.
+Precio de compra vigente de un **producto**, en centavos. Solo el administrador lo edita de forma directa; en compras con precio de compra mayor que 0 _(pendiente C2)_ se actualiza por promedio ponderado o se fija directamente si es 0 o no existe. Verlo —incluido el costo copiado en cada **movimiento**— depende del permiso **Ver costos**.
 _Avoid_: precio de compra
+
+**Aviso de costo** _(pendiente C2)_:
+Registro generado cuando una compra actualiza o modifica el **costo** de un **producto**; el administrador puede marcarlo como revisado registrando quién y cuándo.
+_Avoid_: alerta de costo
 
 ## Stock
 
@@ -167,15 +171,15 @@ Motivo no elegible que usa el sistema: **Venta**, **Conteo físico**, **Asignaci
 _Avoid_: motivo automático, motivo interno
 
 **Asignación de vencimiento**:
-Motivo de sistema del **ajuste** que reparte el **stock** existente entre fechas cuando se activa **controla vencimiento**.
+Motivo de sistema no anulable del **ajuste** que reparte el **stock** existente entre fechas cuando se activa **controla vencimiento**.
 _Avoid_: asignación de lotes
 
 **Consolidación de vencimiento**:
-Motivo de sistema del **ajuste** que une los **lotes** en un **stock** sin fecha cuando se apaga **controla vencimiento**.
+Motivo de sistema no anulable del **ajuste** que une los **lotes** en un **stock** sin fecha cuando se apaga **controla vencimiento**.
 _Avoid_: unificación de lotes, merge
 
 **Entrada**:
-**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso; en productos que **controlan vencimiento** pide fecha y código de **lote** opcional. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial".
+**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso; en productos que **controlan vencimiento** pide fecha y código de **lote** opcional. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial"; si incluye precio de compra mayor que 0 _(pendiente C2)_, actualiza el **costo** del producto.
 _Avoid_: ingreso, compra (como tipo)
 
 **Salida**:
@@ -191,11 +195,11 @@ _Avoid_: pedido, factura
 _Avoid_: regularización, corrección
 
 **Transferencia**:
-Operación atómica con una cabecera y una línea por producto-**lote** que resta **stock** de una ubicación y lo suma en otra. En productos que **controlan vencimiento** se eligen los **lotes**, sugiriendo el que vence antes, respetando las reglas de **vencidos**; la anulación revierte toda la operación o nada.
+Operación atómica con una cabecera y una línea por producto-**lote** que resta **stock** de una ubicación y lo suma en otra. En productos que **controlan vencimiento** se eligen los **lotes**, sugiriendo el que vence antes, respetando las reglas de **vencidos**; su **anulación** revierte toda la operación o nada y también se permite si incluye **vencidos**.
 _Avoid_: traspaso, traslado, envío
 
 **Anulación**:
-**Movimiento** que revierte otro **movimiento**, o una **transferencia** completa, de forma atómica. El original queda marcado como anulado y no puede anularse dos veces.
+**Movimiento** que revierte otro **movimiento**, o una **transferencia** completa (incluso de **vencidos**), de forma atómica. El original queda marcado como anulado y no puede anularse dos veces; tampoco se anulan **Asignación de vencimiento**, **Consolidación de vencimiento**, otra **anulación** ni movimientos previos a un cambio de **controla vencimiento** del **producto** (en C2, anular compras retrocede el **costo** cuando no hay cambios posteriores activos).
 _Avoid_: cancelación, reverso, borrado
 
 **Conteo físico**:

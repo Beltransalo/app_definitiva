@@ -1,0 +1,35 @@
+# Secretos: se ignora .env y sus variantes, salvo .env.example
+.env
+.env.*
+!.env.example
+
+# Generados y temporales de Flutter/Dart
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.gradle/
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+macos/Pods/
+macos/Flutter/ephemeral/
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# Temporales de Supabase CLI
+.supabase/
+supabase/.temp/
+supabase/.branches/
+supabase/docker/volumes/
+
+# Temporales del sistema
+.DS_Store
+Thumbs.db
