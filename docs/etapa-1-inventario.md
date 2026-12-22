@@ -1,5 +1,7 @@
 # Etapa 1: Inventario y Almacén
 
+> **Nota:** ante cualquier contradicción manda `spec.md` (`.scratch/etapa-1-inventario/spec.md`), y las "Preguntas abiertas" de este documento ya fueron resueltas.
+
 ## Objetivo
 Controlar el stock de todos los productos del negocio, por ubicación, con historial completo. Es lo primero que se construye porque ya hay personas contando mercadería.
 

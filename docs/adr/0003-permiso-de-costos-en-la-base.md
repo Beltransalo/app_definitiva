@@ -1,6 +1,6 @@
 # Permiso de costos aplicado en la base
 
-El costo es información sensible y esconderlo solo en la interfaz deja la puerta abierta a consultas directas. Se decidió que el administrador siempre vea el costo, el almacenero solo si el administrador le activa el permiso y el vendedor nunca; ver no habilita editar. La base de datos debe ocultarlo por usuario, incluido el costo copiado en cada movimiento, y las vistas, funciones y consultas relacionadas no pueden filtrarlo. El cumplimiento se verifica con pruebas por rol.
+El costo es información sensible y esconderlo solo en la interfaz deja la puerta abierta a consultas directas. Se decidió que el administrador siempre vea el costo, el almacenero solo si el administrador le activa el permiso y el vendedor nunca; ver no habilita editar y editar el costo es exclusivo del administrador. La base de datos debe ocultarlo por usuario, incluido el costo copiado en cada movimiento, y las vistas, funciones y consultas relacionadas no pueden filtrarlo. El cumplimiento se verifica con pruebas por rol.
 
 ## Considered Options
 

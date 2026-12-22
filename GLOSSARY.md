@@ -16,6 +16,14 @@ _Avoid_: empleado, miembro, cuenta
 Permiso de un **usuario** dentro de una **empresa**: administrador, vendedor o almacenero. Una empresa no puede quedarse sin administrador activo: no se puede desactivar ni quitar el rol al último administrador activo, y se valida en la base de datos.
 _Avoid_: perfil, tipo de usuario
 
+**Almacenero**:
+Usuario con rol de almacenero. Edita todos los datos del **producto** excepto **costo** y **niveles de precio**, puede activar **controla vencimiento** (apagarlo es solo del administrador) y registra **movimientos**; no desactiva productos, no ve **ganancia esperada** y no anula.
+_Avoid_: bodeguero, encargado de almacén
+
+**Vendedor**:
+Usuario con rol de vendedor. Consulta **productos**, **niveles de precio** y **stock** solo de su ubicación, sin ver **costo**, el historial de **movimientos** ni la pantalla **Almacén**; siempre tiene el permiso **Vender** desde su ubicación y no modifica nada.
+_Avoid_: cajero, dependiente
+
 **Acceso pendiente**:
 Asignación de un **rol** a un correo que todavía no se registró o verificó; se activa cuando el correo se verifica.
 _Avoid_: invitación (no hay invitaciones por email)
@@ -35,7 +43,7 @@ Lugar de una **empresa** donde se guarda **stock**: un **almacén** o una **tien
 _Avoid_: sucursal, local, depósito, bodega, ubicación (a secas)
 
 **Almacén**:
-**Ubicación de stock** destinada a guardar mercadería; su pantalla no muestra precios de venta, solo el **costo** si el usuario tiene el permiso **Ver costos**.
+**Ubicación de stock** destinada a guardar mercadería; su pantalla no muestra precios de venta, solo el **costo** si el usuario tiene el permiso **Ver costos**, y el **vendedor** no accede a ella.
 _Avoid_: depósito, bodega
 
 **Tienda**:
@@ -61,11 +69,11 @@ Conjunto de **productos** de una **empresa**, compartido por todas sus **ubicaci
 _Avoid_: inventario (para el catálogo)
 
 **Producto**:
-Artículo del **catálogo** con nombre, foto, código de barras, **categoría**, **proveedor**, **costo**, **niveles de precio**, **stock mínimo** y **controla vencimiento**. Su **stock** se guarda por **ubicación de stock**. No se desactiva mientras tenga **stock** en cualquier ubicación o **lote**.
+Artículo del **catálogo** con nombre, foto, código de barras, **categoría**, **proveedor**, **costo**, **niveles de precio**, **stock mínimo** y **controla vencimiento**. Su **stock** se guarda por **ubicación de stock**. No se desactiva mientras tenga **stock** en cualquier ubicación o **lote**, y desactivarlo es solo del administrador.
 _Avoid_: artículo, ítem, mercadería
 
 **Controla vencimiento**:
-Atributo del **producto**, apagado por defecto, que hace que su **stock** se maneje por **lote** y que las **entradas** pidan fecha.
+Atributo del **producto**, apagado por defecto, que hace que su **stock** se maneje por **lote** y que las **entradas** pidan fecha. El administrador o el **almacenero** pueden activarlo; apagarlo es solo del administrador.
 _Avoid_: perecedero, maneja lotes
 
 **Categoría**:
@@ -81,7 +89,7 @@ Persona o empresa que abastece **productos**. Cada producto tiene uno principal.
 _Avoid_: distribuidor, vendedor
 
 **Nivel de precio**:
-Regla "desde X unidades, el precio por unidad es Y", configurada por producto. Rige para todas las unidades de la línea y se aplica el nivel más alto alcanzado.
+Regla "desde X unidades, el precio por unidad es Y", configurada por producto y editable solo por el administrador. Rige para todas las unidades de la línea y se aplica el nivel más alto alcanzado; el **almacenero** solo la consulta.
 _Avoid_: descuento, tarifa, escala, precio mayorista
 
 **Precio unitario**:
@@ -123,15 +131,31 @@ Registro de un cambio de **stock** con producto, **lote** cuando corresponda, ub
 _Avoid_: transacción, operación, cambio
 
 **Motivo**:
-Razón registrada en un **movimiento**, elegida de una lista por tipo; cuando es "Otro" exige texto libre. Desactivar un motivo registra usuario y fecha, y los movimientos antiguos lo siguen mostrando.
+Razón registrada en un **movimiento**, obligatoria y elegida de una lista por tipo; "Otro" exige texto libre. Desactivar un motivo registra usuario y fecha, y los movimientos antiguos lo siguen mostrando.
 _Avoid_: razón, causa, nota
 
+**Motivo base**:
+Motivo de la lista que toda **empresa** tiene por tipo: entrada (compra, stock inicial, devolución de cliente, Otro); salida (dañado, vencido, consumo interno, devolución a proveedor, Otro); transferencia (reposición de tienda, devolución a almacén, reorganización, Otro); ajuste (corrección de error, pérdida o robo, Otro); anulación (error de registro, registro duplicado, venta cancelada, Otro). Se muestra en español e inglés y el administrador puede desactivarlo salvo "Otro", que siempre está disponible.
+_Avoid_: motivo fijo
+
+**Motivo de sistema**:
+Motivo no elegible que usa el sistema: **Venta**, **Conteo físico**, **Asignación de vencimiento** y **Consolidación de vencimiento**.
+_Avoid_: motivo automático, motivo interno
+
+**Asignación de vencimiento**:
+Motivo de sistema del **ajuste** que reparte el **stock** existente entre fechas cuando se activa **controla vencimiento**.
+_Avoid_: asignación de lotes
+
+**Consolidación de vencimiento**:
+Motivo de sistema del **ajuste** que une los **lotes** en un **stock** sin fecha cuando se apaga **controla vencimiento**.
+_Avoid_: unificación de lotes, merge
+
 **Entrada**:
-**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial".
+**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso; en productos que **controlan vencimiento** pide fecha y código de **lote** opcional. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial".
 _Avoid_: ingreso, compra (como tipo)
 
 **Salida**:
-**Movimiento** que reduce el **stock** de una ubicación con un **motivo** (por ejemplo, dañado, vencido, consumo interno, devolución a proveedor).
+**Movimiento** que reduce el **stock** de una ubicación con un **motivo** (dañado, vencido, consumo interno, devolución a proveedor). En productos que **controlan vencimiento** se elige el **lote**, sugiriendo el que vence antes.
 _Avoid_: baja, descargo
 
 **Venta**:
@@ -139,11 +163,11 @@ _Avoid_: baja, descargo
 _Avoid_: pedido, factura
 
 **Ajuste**:
-**Movimiento** que corrige el **stock** de una ubicación por un **conteo físico** o una corrección manual.
+**Movimiento** que corrige el **stock** de una ubicación por un **conteo físico** o una corrección manual. En productos que **controlan vencimiento**, si resta **stock** pide **lote** y si suma pide fecha y código de **lote** opcional.
 _Avoid_: regularización, corrección
 
 **Transferencia**:
-Operación atómica con una cabecera y una línea por producto-**lote** que resta **stock** de una ubicación y lo suma en otra. La anulación revierte toda la operación o nada.
+Operación atómica con una cabecera y una línea por producto-**lote** que resta **stock** de una ubicación y lo suma en otra. En productos que **controlan vencimiento** se eligen los **lotes**, sugiriendo el que vence antes, respetando las reglas de **vencidos**; la anulación revierte toda la operación o nada.
 _Avoid_: traspaso, traslado, envío
 
 **Anulación**:
