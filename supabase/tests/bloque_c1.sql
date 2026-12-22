@@ -687,6 +687,12 @@ begin
   select id into v_err_anu from public.motivos where empresa_id = v_emp and tipo = 'anulacion' and codigo = 'error_registro';
   select id into v_compra from public.motivos where empresa_id = v_emp and tipo = 'entrada' and codigo = 'compra';
 
+  -- Anular primero la transferencia: devuelve al almacén el lote que la entrada ingresó
+  perform public.anular_movimiento(
+    v_emp, 'c9000001-0000-4000-8000-000000000011', 'idem-anu-tr-ok',
+    'c9000001-0000-4000-8000-000000000007', v_err_anu
+  );
+
   -- Anular entrada cuyo motivo propio ya fue desactivado (debe permitirse)
   perform public.anular_movimiento(
     v_emp, 'c9000001-0000-4000-8000-000000000010', 'idem-anu-ent2',
@@ -715,11 +721,6 @@ begin
   end;
 
   -- Dejar Tienda 2 vacía, desactivarla, verificar que no se puede anular un movimiento suyo mientras esté inactiva, reactivar y anular
-  perform public.anular_movimiento(
-    v_emp, 'c9000001-0000-4000-8000-000000000011', 'idem-anu-tr-ok',
-    'c9000001-0000-4000-8000-000000000007', v_err_anu
-  );
-
   -- Verificar costo copiado también en la anulación
   if (select costo_vigente_centavos from public.movimiento_costos
       where movimiento_id = 'c9000001-0000-4000-8000-000000000011'
