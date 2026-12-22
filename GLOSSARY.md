@@ -5,11 +5,15 @@ Contexto de la etapa 1 del SaaS: controlar el stock de una empresa por ubicació
 ## Organización
 
 **Empresa**:
-El negocio que usa el sistema. Es el límite de aislamiento: catálogo, ubicaciones y usuarios no se comparten entre empresas.
+El negocio que usa el sistema. Es el límite de aislamiento: catálogo, ubicaciones y usuarios no se comparten entre empresas. Se crea con un **almacén** y una **tienda** iniciales y guarda los ids iniciales de ambos y de la primera membresía para la idempotencia de su creación.
 _Avoid_: negocio, cuenta, tenant
 
+**Crear mi empresa**:
+Pantalla y RPC idempotente con la que un **usuario** autenticado y con correo verificado crea su **empresa**, un **almacén** y una **tienda** iniciales y su membresía de administrador con el nombre del dueño. Reintentar con los mismos identificadores devuelve la misma empresa sin duplicar; cualquier otro uso de identificadores existentes falla.
+_Avoid_: registro de empresa, onboarding
+
 **Usuario**:
-Persona autenticada que pertenece a una o más **empresas**, con un **rol** en cada una.
+Persona autenticada que pertenece a una o más **empresas**, con un **rol** en cada una. Su membresía en cada empresa lleva un nombre de persona obligatorio (1 a 120 caracteres), indicado por el administrador y editable por él.
 _Avoid_: empleado, miembro, cuenta
 
 **Rol**:
@@ -17,7 +21,7 @@ Permiso de un **usuario** dentro de una **empresa**: administrador, vendedor o a
 _Avoid_: perfil, tipo de usuario
 
 **Almacenero**:
-Usuario con rol de almacenero. Edita todos los datos del **producto** excepto **costo** y **niveles de precio**, puede activar **controla vencimiento** (apagarlo es solo del administrador) y registra **movimientos**; no desactiva productos, no ve **ganancia esperada** y no anula.
+Usuario con rol de almacenero. Entra con los permisos **Ver costos** y **Vender** apagados, incluso al cambiar su rol a almacenero; el administrador puede activarlos después. Edita todos los datos del **producto** excepto **costo** y **niveles de precio**, puede activar **controla vencimiento** (apagarlo es solo del administrador) y registra **movimientos**; no desactiva productos, no ve **ganancia esperada** y no anula.
 _Avoid_: bodeguero, encargado de almacén
 
 **Vendedor**:
@@ -29,11 +33,11 @@ Asignación de un **rol** a un correo que todavía no se registró o verificó; 
 _Avoid_: invitación (no hay invitaciones por email)
 
 **Ver costos**:
-Permiso por **usuario** y **empresa** que habilita ver el **costo** del producto y el costo copiado en los **movimientos**, también en **Almacén**; el administrador lo tiene siempre, el almacenero solo si se le activa y el vendedor nunca. No habilita editarlo.
+Permiso por **usuario** y **empresa** que habilita ver el **costo** del producto y el costo copiado en los **movimientos**, también en **Almacén**; el administrador lo tiene siempre, el almacenero solo si se le activa (apagado al entrar o al cambiar su rol a almacenero) y el vendedor nunca. No habilita editarlo.
 _Avoid_: acceso a costos, permiso de costo
 
 **Vender**:
-Permiso por **usuario** y **empresa** que habilita registrar **ventas** desde la **ubicación activa**, sea tienda o almacén; el administrador y el vendedor lo tienen siempre, el almacenero solo si se le activa.
+Permiso por **usuario** y **empresa** que habilita registrar **ventas** desde la **ubicación activa**, sea tienda o almacén; el administrador y el vendedor lo tienen siempre, el almacenero solo si se le activa (apagado al entrar o al cambiar su rol a almacenero).
 _Avoid_: permiso de venta, cajero
 
 ## Ubicaciones
@@ -179,7 +183,7 @@ Sesión en una **ubicación de stock** donde se registran cantidades contadas y 
 _Avoid_: inventario físico, toma de inventario, auditoría
 
 **Stock mínimo**:
-Umbral por **producto** con el que se decide si el **stock** vigente de una ubicación está bajo.
+Umbral por **producto** con el que se decide si el **stock** vigente de una ubicación está bajo. El stock mínimo por defecto de una **empresa** es 0 y el administrador puede editarlo.
 _Avoid_: punto de reorden, mínimo
 
 **Stock bajo**:
@@ -198,6 +202,10 @@ _Avoid_: utilidad, margen
 Dinero que representa el **stock** de una ubicación valuado al **costo** actual, incluidos los **vencidos** hasta que se retiren.
 _Avoid_: valor de inventario, capital
 
+**Historial de activaciones**:
+Registro de solo agregar de cada desactivación y reactivación de membresías de **usuario** y **ubicaciones de stock**, con empresa, tipo de registro, id, acción, usuario y fecha. Lo llenan solo triggers; cada fila genera su UUID en la base, nadie puede editarlo ni borrarlo y solo lo lee el administrador de la empresa.
+_Avoid_: auditoría de bajas, log de cambios
+
 **Desactivar**:
-Sacar un registro del uso diario sin borrarlo; conserva su historial. La interfaz puede mostrarlo como "Eliminar". Desactivar un **usuario** registra quién y cuándo.
+Sacar un registro del uso diario sin borrarlo; conserva su historial. La interfaz puede mostrarlo como "Eliminar". Desactivar o reactivar un **usuario** o una **ubicación de stock** registra quién y cuándo en el **historial de activaciones**.
 _Avoid_: eliminar, borrar, dar de baja
