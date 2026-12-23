@@ -77,7 +77,7 @@ begin
     raise exception using errcode = '23503', message = 'La ubicación no pertenece a la empresa';
   end if;
 
-  if not v_ubicacion.activo then
+  if not v_ubicacion.activa then
     raise exception using errcode = '23514', message = 'La ubicación está desactivada';
   end if;
 

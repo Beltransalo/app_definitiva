@@ -535,7 +535,7 @@ begin
 end $$;
 
 reset role;
-update public.ubicaciones set activo = false
+update public.ubicaciones set activa = false
  where empresa_id = 'e1000001-0000-4000-8000-000000000001'
    and id = 'e1100001-0000-4000-8000-000000000002';
 select set_config(
@@ -560,7 +560,7 @@ begin
 end $$;
 
 reset role;
-update public.ubicaciones set activo = true
+update public.ubicaciones set activa = true
  where empresa_id = 'e1000001-0000-4000-8000-000000000001'
    and id = 'e1100001-0000-4000-8000-000000000002';
 select set_config(
