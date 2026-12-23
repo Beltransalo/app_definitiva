@@ -28,6 +28,8 @@ create table public.motivos (
   activo boolean not null default true,
   desactivado_en timestamptz,
   desactivado_por uuid references public.usuarios(id),
+  reactivado_en timestamptz,
+  reactivado_por uuid references public.usuarios(id),
   creado_en timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
   constraint motivos_tipo_ck check (
@@ -53,6 +55,8 @@ create table public.motivos (
       and activo
       and desactivado_en is null
       and desactivado_por is null
+      and reactivado_en is null
+      and reactivado_por is null
     )
   ),
   constraint motivos_sistema_activo_ck check (
@@ -60,10 +64,13 @@ create table public.motivos (
       activo
       and desactivado_en is null
       and desactivado_por is null
+      and reactivado_en is null
+      and reactivado_por is null
     )
   ),
   constraint motivos_auditoria_ck check (
     (desactivado_en is null) = (desactivado_por is null)
+    and (reactivado_en is null) = (reactivado_por is null)
     and (
       (activo and desactivado_en is null and desactivado_por is null)
       or (not activo and desactivado_en is not null and desactivado_por is not null)
@@ -80,11 +87,18 @@ create unique index motivos_otro_tipo_uidx
   on public.motivos (empresa_id, tipo)
   where es_otro;
 
+-- Sin filtro: incluye base, sistema, propios e inactivos.
+create unique index motivos_nombre_uidx
+  on public.motivos (empresa_id, tipo, privado.normalizar_texto(nombre_es));
+
 create index motivos_empresa_tipo_idx
   on public.motivos (empresa_id, tipo, activo);
 
 create index motivos_desactivado_por_idx
   on public.motivos (desactivado_por);
+
+create index motivos_reactivado_por_idx
+  on public.motivos (reactivado_por);
 
 -- ============================================================
 -- Stock sin lote y stock por lote
@@ -414,9 +428,15 @@ begin
     end if;
     new.desactivado_en := clock_timestamp();
     new.desactivado_por := auth.uid();
+    new.reactivado_en := null;
+    new.reactivado_por := null;
     new.actualizado_en := now();
   elsif not old.activo and new.activo then
-    raise exception using errcode = '23514', message = 'Los motivos desactivados no se reactivan';
+    new.reactivado_en := clock_timestamp();
+    new.reactivado_por := auth.uid();
+    new.desactivado_en := null;
+    new.desactivado_por := null;
+    new.actualizado_en := now();
   end if;
 
   return new;

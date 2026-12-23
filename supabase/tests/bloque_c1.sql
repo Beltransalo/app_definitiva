@@ -141,6 +141,36 @@ begin
     raise exception 'FALLO C1: motivo propio mal normalizado';
   end if;
 
+  -- Nombre de motivo único por empresa y tipo (normaliza mayúsculas, tildes y espacios extremos)
+  begin
+    insert into public.motivos (id, empresa_id, tipo, nombre_es)
+    values ('c4000001-0000-4000-8000-000000000011', v_emp, 'entrada', '  Muestra gratis  ');
+    raise exception 'FALLO C1: permitió motivo propio duplicado con espacios distintos';
+  exception when unique_violation then
+    null;
+  end;
+
+  begin
+    insert into public.motivos (id, empresa_id, tipo, nombre_es)
+    values ('c4000001-0000-4000-8000-000000000012', v_emp, 'entrada', 'MUESTRA GRATIS');
+    raise exception 'FALLO C1: permitió motivo propio duplicado con mayúsculas distintas';
+  exception when unique_violation then
+    null;
+  end;
+
+  -- Un motivo propio no puede repetir el nombre de un motivo base
+  begin
+    insert into public.motivos (id, empresa_id, tipo, nombre_es)
+    values ('c4000001-0000-4000-8000-000000000013', v_emp, 'entrada', 'Compra');
+    raise exception 'FALLO C1: permitió motivo propio con nombre de motivo base';
+  exception when unique_violation then
+    null;
+  end;
+
+  -- El mismo nombre sí se permite en tipos distintos
+  insert into public.motivos (id, empresa_id, tipo, nombre_es)
+  values ('c4000001-0000-4000-8000-000000000014', v_emp, 'salida', 'Muestra gratis');
+
   -- Desactivar motivo propio y un motivo base (no Otro)
   update public.motivos set activo = false
   where id = 'c4000001-0000-4000-8000-000000000001';
@@ -155,14 +185,30 @@ begin
     raise exception 'FALLO C1: auditoría de desactivación de motivo';
   end if;
 
-  -- No se reactiva
+  -- Tampoco se repite el nombre de un motivo desactivado
   begin
-    update public.motivos set activo = true
-    where id = 'c4000001-0000-4000-8000-000000000001';
-    raise exception 'FALLO C1: permitió reactivar motivo';
-  exception when check_violation then
+    insert into public.motivos (id, empresa_id, tipo, nombre_es)
+    values ('c4000001-0000-4000-8000-000000000015', v_emp, 'entrada', 'Muestra gratis');
+    raise exception 'FALLO C1: permitió motivo con nombre de motivo desactivado';
+  exception when unique_violation then
     null;
   end;
+
+  -- El administrador reactiva el motivo y queda la auditoría
+  update public.motivos set activo = true
+  where id = 'c4000001-0000-4000-8000-000000000001';
+
+  if not exists (
+    select 1 from public.motivos
+    where id = 'c4000001-0000-4000-8000-000000000001'
+      and activo
+      and reactivado_por = '1a000000-0000-4000-8000-000000000001'
+      and reactivado_en is not null
+      and desactivado_en is null
+      and desactivado_por is null
+  ) then
+    raise exception 'FALLO C1: auditoría de reactivación de motivo';
+  end if;
 
   -- No se desactiva Otro ni sistema
   select id into v_id from public.motivos
@@ -200,9 +246,21 @@ begin
     null;
   end;
 
-  -- Otro motivo propio para usar y luego desactivar tras un movimiento
+  -- Otro motivo propio para probar duplicado por tildes y dejarlo desactivado
   insert into public.motivos (id, empresa_id, tipo, nombre_es)
   values ('c4000001-0000-4000-8000-000000000002', v_emp, 'entrada', 'Donación temporal');
+
+  -- Dos motivos propios del mismo tipo que solo difieren en tildes colisionan
+  begin
+    insert into public.motivos (id, empresa_id, tipo, nombre_es)
+    values ('c4000001-0000-4000-8000-000000000016', v_emp, 'entrada', 'Donacion temporal');
+    raise exception 'FALLO C1: permitió motivo propio duplicado con tildes distintas';
+  exception when unique_violation then
+    null;
+  end;
+
+  update public.motivos set activo = false
+  where id = 'c4000001-0000-4000-8000-000000000002';
 end $$;
 
 -- ============================================================
@@ -275,7 +333,7 @@ begin
   begin
     perform public.registrar_entrada(
       v_emp, 'c9000001-0000-4000-8000-000000000096', 'idem-rej-4',
-      'c4000001-0000-4000-8000-000000000001', v_alm,
+      'c4000001-0000-4000-8000-000000000002', v_alm,
       jsonb_build_array(jsonb_build_object(
         'id', 'c9100001-0000-4000-8000-000000000096',
         'producto_id', 'c5000001-0000-4000-8000-000000000001',
@@ -414,10 +472,10 @@ begin
     null;
   end;
 
-  -- Entrada con motivo propio que luego se desactiva; y entrada de lotes en almacén y tienda
+  -- Entrada con el motivo reactivado que luego se desactiva; y entrada de lotes en almacén y tienda
   perform public.registrar_entrada(
     v_emp, 'c9000001-0000-4000-8000-000000000002', 'idem-ent-2',
-    'c4000001-0000-4000-8000-000000000002', v_alm,
+    'c4000001-0000-4000-8000-000000000001', v_alm,
     jsonb_build_array(
       jsonb_build_object('id', 'c9100001-0000-4000-8000-000000000005',
         'producto_id', 'c5000001-0000-4000-8000-000000000002', 'cantidad', 10,
@@ -428,7 +486,7 @@ begin
     )
   );
   update public.motivos set activo = false
-  where id = 'c4000001-0000-4000-8000-000000000002';
+  where id = 'c4000001-0000-4000-8000-000000000001';
 
   perform public.registrar_entrada(
     v_emp, 'c9000001-0000-4000-8000-000000000003', 'idem-ent-3', v_compra, v_tda,
@@ -1002,6 +1060,25 @@ begin
   exception when insufficient_privilege then
     null;
   end;
+
+  -- Almacenero no puede reactivar motivos
+  begin
+    update public.motivos set activo = true
+    where id = 'c4000001-0000-4000-8000-000000000001';
+    get diagnostics v = row_count;
+    exception when insufficient_privilege then
+      v := 0;
+  end;
+  if v <> 0 then
+    raise exception 'FALLO C6: almacenero reactivó motivo';
+  end if;
+  if exists (
+    select 1 from public.motivos
+    where id = 'c4000001-0000-4000-8000-000000000001'
+      and (activo or reactivado_en is not null or reactivado_por is not null)
+  ) then
+    raise exception 'FALLO C6: almacenero alteró auditoría de motivo';
+  end if;
 end $$;
 
 -- Almacenero CON Ver costos: sí lee movimiento_costos propios, pero no hash_payload
@@ -1078,6 +1155,18 @@ begin
   exception when insufficient_privilege then
     null;
   end;
+
+  -- Vendedor no puede reactivar motivos
+  begin
+    update public.motivos set activo = true
+    where id = 'c4000001-0000-4000-8000-000000000001';
+    get diagnostics v = row_count;
+    exception when insufficient_privilege then
+      v := 0;
+  end;
+  if v <> 0 then
+    raise exception 'FALLO C6: vendedor reactivó motivo';
+  end if;
 end $$;
 
 -- Admin B: aislamiento multiempresa (0 filas de A y RPC sobre A denegado)
