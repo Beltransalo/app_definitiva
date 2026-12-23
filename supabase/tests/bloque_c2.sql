@@ -992,7 +992,7 @@ begin
   if not exists (
     select 1 from privado.cambios_costo
     where empresa_id = v_emp and producto_id = v_p8
-      and movimiento_id = v_anu_b and origen = 'anulacion'
+      and movimiento_id = 'ea900002-0000-4000-8000-000000000009' and origen = 'anulacion'
       and costo_anterior_centavos = 1100 and costo_nuevo_centavos = 1000
   ) then
     raise exception 'FALLO C2: retroceso de P8 B no quedó en cambios_costo';

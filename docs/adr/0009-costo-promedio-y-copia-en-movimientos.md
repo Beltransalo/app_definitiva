@@ -13,7 +13,7 @@ El costo actual del **producto** se mantiene en una tabla separada y protegida p
 ## Separación entre C1 y C2
 
 - **Bloque C1**: crea `public.movimiento_costos` para guardar el costo vigente desde el inicio en todo movimiento y mantiene la firma de `public.registrar_entrada` con `p_precio_compra_centavos`, pero rechaza cualquier precio de compra hasta C2.
-- **Bloque C2**: implementa el cálculo de promedio ponderado, el retroceso al anular compras, los precios pagados por línea y los avisos de costo revisables sin cambiar las firmas de las RPC de C1. Su migración está preparada sin aplicar en desarrollo.
+- **Bloque C2**: implementa el cálculo de promedio ponderado, el retroceso al anular compras, los precios pagados por línea y los avisos de costo revisables sin cambiar las firmas de las RPC de C1. Su migración está aplicada en desarrollo.
 
 ## Considered Options
 
