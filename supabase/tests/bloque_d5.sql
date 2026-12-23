@@ -258,7 +258,7 @@ begin
     begin
       perform public.activar_control_vencimiento(
         'e5000001-0000-4000-8000-000000000001',
-        v_id
+        v_id, gen_random_uuid(), gen_random_uuid()::text, '[]'::jsonb
       );
       raise exception 'RPC activar control debió fallar para %', v_id;
     exception
@@ -276,7 +276,7 @@ begin
     begin
       perform public.apagar_control_vencimiento(
         'e5000001-0000-4000-8000-000000000001',
-        v_id
+        v_id, gen_random_uuid(), gen_random_uuid()::text
       );
       raise exception 'RPC apagar control debió fallar para %', v_id;
     exception
