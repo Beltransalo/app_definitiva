@@ -264,7 +264,8 @@ begin
 end $$;
 
 -- ============================================================
--- C2: entradas, rechazo de precio_compra_centavos, idempotencia y movimiento_costos
+-- C2: entradas, idempotencia y movimiento_costos
+-- (el precio de compra y su promedio se prueban en bloque_c2.sql)
 -- ============================================================
 do $$
 declare
@@ -282,38 +283,6 @@ begin
   select id into v_stock_ini from public.motivos where empresa_id = v_emp and tipo = 'entrada' and codigo = 'stock_inicial';
   select id into v_otro_ent from public.motivos where empresa_id = v_emp and tipo = 'entrada' and es_otro;
   select id into v_venta from public.motivos where empresa_id = v_emp and tipo = 'salida' and codigo = 'venta';
-
-  -- C1 rechaza precio_compra_centavos en parámetro y en línea
-  begin
-    perform public.registrar_entrada(
-      v_emp, 'c9000001-0000-4000-8000-000000000099', 'idem-rej-1', v_compra, v_alm,
-      jsonb_build_array(jsonb_build_object(
-        'id', 'c9100001-0000-4000-8000-000000000099',
-        'producto_id', 'c5000001-0000-4000-8000-000000000001',
-        'cantidad', 5
-      )),
-      null,
-      '{"c5000001-0000-4000-8000-000000000001": 1000}'::jsonb
-    );
-    raise exception 'FALLO C2: aceptó p_precio_compra_centavos en C1';
-  exception when feature_not_supported then
-    null;
-  end;
-
-  begin
-    perform public.registrar_entrada(
-      v_emp, 'c9000001-0000-4000-8000-000000000098', 'idem-rej-2', v_compra, v_alm,
-      jsonb_build_array(jsonb_build_object(
-        'id', 'c9100001-0000-4000-8000-000000000098',
-        'producto_id', 'c5000001-0000-4000-8000-000000000001',
-        'cantidad', 5,
-        'precio_compra_centavos', 1000
-      ))
-    );
-    raise exception 'FALLO C2: aceptó precio_compra_centavos en línea en C1';
-  exception when feature_not_supported then
-    null;
-  end;
 
   -- Motivo de sistema o desactivado o Otro sin texto rechazados
   begin

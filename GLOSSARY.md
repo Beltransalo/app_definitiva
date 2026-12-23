@@ -129,11 +129,11 @@ Atajo configurable por **producto** que fija una cantidad (por ejemplo, "docena"
 _Avoid_: acceso rápido, preset
 
 **Costo**:
-Precio de compra vigente de un **producto**, en centavos. Solo el administrador lo edita de forma directa; en compras con precio de compra mayor que 0 _(pendiente C2)_ se actualiza por promedio ponderado o se fija directamente si es 0 o no existe. Verlo —incluido el costo copiado en cada **movimiento**— depende del permiso **Ver costos**.
+Precio de compra vigente de un **producto**, en centavos. Solo el administrador lo edita de forma directa; en compras con precio de compra mayor que 0 se actualiza por promedio ponderado sobre el stock total de la empresa (incluidos los vencidos), con un solo cálculo por producto y operación y redondeo half-up al centavo. Si el costo vigente es 0 o no hay fila, solo promedian las líneas con precio de la operación; si es mayor que 0, las líneas sin precio entran a ese costo. Verlo —incluido el costo copiado en cada **movimiento** y el precio pagado por cada línea con precio, guardado en una tabla inmutable— depende del permiso **Ver costos**.
 _Avoid_: precio de compra
 
-**Aviso de costo** _(pendiente C2)_:
-Registro generado cuando una compra actualiza o modifica el **costo** de un **producto**; el administrador puede marcarlo como revisado registrando quién y cuándo.
+**Aviso de costo**:
+Registro que genera una compra cuando cambia el **costo** de un **producto** (tipo `compra`, con costo anterior y nuevo), o una anulación de compra cuando existe un cambio posterior activo y el costo se mantiene (tipo `anulacion_sin_retroceso`, con el costo sugerido que se habría restaurado). Solo el administrador los ve y puede marcarlos como revisados registrando quién y cuándo; no se borran.
 _Avoid_: alerta de costo
 
 ## Stock
@@ -179,7 +179,7 @@ Motivo de sistema no anulable del **ajuste** que une los **lotes** en un **stock
 _Avoid_: unificación de lotes, merge
 
 **Entrada**:
-**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso; en productos que **controlan vencimiento** pide fecha y código de **lote** opcional. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial"; si incluye precio de compra mayor que 0 _(pendiente C2)_, actualiza el **costo** del producto.
+**Movimiento** que aumenta el **stock** de una ubicación por compra o ingreso; en productos que **controlan vencimiento** pide fecha y código de **lote** opcional. La cantidad inicial al crear un **producto** se registra como **entrada** con **motivo** "Stock inicial"; el precio de compra solo se acepta en el motivo base Compra y, si es mayor que 0, actualiza el **costo** del producto y guarda el precio pagado de cada línea con precio en una tabla protegida e inmutable.
 _Avoid_: ingreso, compra (como tipo)
 
 **Salida**:
@@ -199,7 +199,7 @@ Operación atómica con una cabecera y una línea por producto-**lote** que rest
 _Avoid_: traspaso, traslado, envío
 
 **Anulación**:
-**Movimiento** que revierte otro **movimiento**, o una **transferencia** completa (incluso de **vencidos**), de forma atómica. El original queda marcado como anulado y no puede anularse dos veces; tampoco se anulan **Asignación de vencimiento**, **Consolidación de vencimiento**, otra **anulación** ni movimientos previos a un cambio de **controla vencimiento** del **producto** (en C2, anular compras retrocede el **costo** cuando no hay cambios posteriores activos).
+**Movimiento** que revierte otro **movimiento**, o una **transferencia** completa (incluso de **vencidos**), de forma atómica. El original queda marcado como anulado y no puede anularse dos veces; tampoco se anulan **Asignación de vencimiento**, **Consolidación de vencimiento**, otra **anulación** ni movimientos previos a un cambio de **controla vencimiento** del **producto**. Al anular una compra con precio, el **costo** retrocede al último cambio activo anterior (compra o edición manual) o a 0 si no hay; los cambios ya anulados y los registros de anulación no cuentan como posterior, mientras las ediciones manuales sí. Si hay un cambio posterior activo, el costo se mantiene y se genera un **aviso de costo** de tipo anulación sin retroceso; en todos los casos la anulación copia el costo resultante en `movimiento_costos`.
 _Avoid_: cancelación, reverso, borrado
 
 **Conteo físico**:
