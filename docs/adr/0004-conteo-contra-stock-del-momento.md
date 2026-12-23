@@ -9,4 +9,5 @@ Durante un conteo abierto pueden ocurrir ventas o transferencias. Comparar lo co
 ## Consequences
 
 - El ajuste puede no coincidir con "contado − stock actual"; es intencional.
-- Si el ajuste dejaría stock negativo por movimientos posteriores, se bloquea solo ese producto, se muestra el conflicto y se permite recontarlo; el resto de la sesión se confirma.
+- Si el ajuste dejaría stock negativo por movimientos posteriores, se bloquea solo ese producto, se muestra el conflicto y se permite recontarlo; el resto de la sesión se confirma. En conflicto el recuento solo reemplaza.
+- Cancelar tras una confirmación parcial conserva los ajustes ya aplicados (el administrador puede anularlos).

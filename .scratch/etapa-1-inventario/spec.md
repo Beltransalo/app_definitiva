@@ -95,7 +95,7 @@ La etapa deja preparado el esquema para operar sin conexión más adelante (UUID
 
 ### Conteo físico
 
-66. Como administrador o almacenero, quiero iniciar una sesión de conteo por ubicación, con una sola sesión abierta a la vez, y poder reanudarla o cancelarla sin generar ajustes.
+66. Como administrador o almacenero, quiero iniciar una sesión de conteo por ubicación, con una sola sesión abierta a la vez, y poder reanudarla o cancelarla sin generar ajustes nuevos; lo ya ajustado en una confirmación parcial se conserva y el administrador puede anularlo.
 67. Como usuario, quiero que el conteo sea por lote cuando el producto controla vencimiento y que cada línea guarde el stock que había al momento de contar, para calcular la diferencia como "contado − stock del momento del conteo" y aplicarla sobre el stock actual.
 68. Como usuario, quiero que, si al confirmar un producto entra en conflicto porque el ajuste dejaría stock negativo por movimientos posteriores, se bloquee solo ese producto, se muestre el conflicto y se permita recontarlo mientras el resto de la sesión se confirma.
 69. Como usuario, quiero que una sesión de conteo requiera al menos un producto contado para poder confirmarse.
@@ -120,7 +120,7 @@ La etapa deja preparado el esquema para operar sin conexión más adelante (UUID
 - Dinero en centavos enteros, salvo el precio unitario en micro-bolivianos (1 Bs = 1.000.000; seis decimales) según el ADR 0001. Los totales se calculan en centavos enteros con redondeo half-up.
 - El stock solo cambia mediante movimientos registrados con usuario, motivo y fecha; nunca se edita la cantidad directamente y nunca queda negativo.
 - Nada se borra: el catálogo, ubicaciones, categorías, proveedores, motivos y usuarios se desactivan; los movimientos se anulan con motivo, usuario y fecha. La desactivación y reactivación de usuarios y ubicaciones queda en un historial de activaciones de solo agregar, con quién y cuándo.
-- Los ids son UUID generados en el cliente y las operaciones llevan clave de idempotencia para que reintentar no duplique. Excepción: pueden generarse en la base con `gen_random_uuid()` las filas que crea la propia base mediante triggers y funciones (`public.historial_activacion`, motivos sembrados automáticamente y líneas generadas internamente al anular o consolidar vencimientos).
+- Los ids son UUID generados en el cliente y las operaciones llevan clave de idempotencia para que reintentar no duplique. Excepción: pueden generarse en la base con `gen_random_uuid()` las filas que crea la propia base mediante triggers y funciones (`public.historial_activacion`, motivos sembrados automáticamente, líneas generadas internamente al anular o consolidar vencimientos, y movimientos y líneas de ajuste creados al confirmar un conteo).
 - Textos de interfaz en español e inglés mediante archivos de localización; ningún texto fijo en el código.
 - Colores, tipografía y estilo salen solo de `docs/diseno.md`; si falta algo, se pregunta antes de inventar.
 - Nunca se usa `service_role` en la app. Los secretos viven en `.env` no versionado, con `.env.example`.
@@ -143,7 +143,7 @@ La etapa deja preparado el esquema para operar sin conexión más adelante (UUID
 - **Movimiento**: tipo (entrada, salida, ajuste, transferencia o anulación), producto, lote cuando corresponda, ubicación, cantidad, usuario, motivo, fecha, UUID de cliente y clave de idempotencia. El costo copiado en `public.movimiento_costos` queda protegido y el `hash_payload` de idempotencia vive en una tabla privada ilegible para cualquier cliente. La anulación marca el original como anulado y no puede aplicarse dos veces; una anulación no se anula; tampoco se anulan "Asignación de vencimiento", "Consolidación de vencimiento" ni movimientos previos a un cambio de "controla vencimiento" del producto (incluso si se apagó y volvió a encender; se corrige con ajuste). Se permite anular una transferencia de vencidos.
 - **Transferencia**: cabecera atómica con una línea por producto-lote; conserva el lote; se aplica completa o no se aplica; su anulación revierte todas las líneas o ninguna (también cuando incluye vencidos); en productos que controlan vencimiento se eligen los lotes sugiriendo el que vence antes y respetando las reglas de vencidos.
 - **Motivo**: por empresa y tipo; motivo obligatorio en todo movimiento; "Otro" siempre disponible y exige texto libre; desactivar un motivo registra usuario y fecha y el historial lo sigue mostrando; los motivos base se muestran en español e inglés y los propios en el idioma en que se escribieron. Listas base: entrada (compra, stock inicial, devolución de cliente, Otro); salida (dañado, vencido, consumo interno, devolución a proveedor, Otro); transferencia (reposición de tienda, devolución a almacén, reorganización, Otro); ajuste (corrección de error, pérdida o robo, Otro); anulación (error de registro, registro duplicado, venta cancelada, Otro). Los motivos de sistema no son elegibles: Venta, Conteo físico, Asignación de vencimiento y Consolidación de vencimiento.
-- **Conteo físico**: sesión por ubicación, una abierta a la vez, reanudable y cancelable sin ajustes; líneas por producto y lote cuando corresponda, con el stock que había al momento de contar y la cantidad contada; el ajuste es "contado − stock del momento del conteo" aplicado al stock actual; conflicto que dejaría stock negativo bloquea solo ese producto, muestra el conflicto, permite recontarlo y confirma el resto; requiere al menos un producto contado para confirmar; ofrece acceso directo a crear producto con stock 0 y la cantidad contada como ajuste; no crea productos implícitamente.
+- **Conteo físico**: sesión por ubicación, una abierta a la vez, reanudable y cancelable sin ajustes nuevos; lo ya ajustado en una confirmación parcial se conserva y el administrador puede anularlo; líneas por producto y lote cuando corresponda, con el stock que había al momento de contar y la cantidad contada; el ajuste es "contado − stock del momento del conteo" aplicado al stock actual; conflicto que dejaría stock negativo bloquea solo ese producto, muestra el conflicto, permite recontarlo y confirma el resto; requiere al menos un producto contado para confirmar; ofrece acceso directo a crear producto con stock 0 y la cantidad contada como ajuste; no crea productos implícitamente.
 - **Preparación offline**: UUID de cliente, claves de idempotencia y ausencia de sobrescritura silenciosa; el modo offline no se implementa.
 
 ### Bloque A: organización base (migración aplicada)
@@ -198,6 +198,23 @@ Implementa la lógica de costos del ADR 0009 en `supabase/migrations/20261223210
 - **Compra con precio**: solo en entrada con motivo base Compra; precio entero positivo en centavos por producto o por línea, sin ambos para el mismo producto. Un solo promedio ponderado por producto y operación con redondeo half-up; si el costo vigente es 0 o no hay fila, solo promedian las líneas con precio; si es mayor que 0, las líneas sin precio entran a ese costo y se incluye el stock total de la empresa (incluidos vencidos) antes de la entrada. Toda compra con precio registra su cambio en `privado.cambios_costo` aunque el promedio no cambie; genera aviso `compra` solo si el costo cambia. El precio vacío no modifica el costo.
 - **Anulación de compras**: retrocede al último cambio activo anterior (`compra` o `manual`) o a 0 si no hay; ignora cambios ya anulados y registros de anulación, pero las ediciones manuales cuentan. Si hay un cambio posterior activo, mantiene el costo y genera aviso `anulacion_sin_retroceso` con `costo_sugerido`. En ambos casos registra el cambio de costo y copia el costo resultante en `public.movimiento_costos`.
 - **Avisos y revisión**: `public.marcar_aviso_costo_revisado` solo para el administrador, idempotente, registra quién y cuándo; los avisos no se borran ni se editan fuera de la revisión y solo el administrador los lee.
+
+### Bloque D: conteo físico (aplicado en desarrollo)
+
+Migraciones `20261223220000` a `20261223260000`.
+
+- **Tablas**: `public.sesiones_conteo`, `public.conteo_lineas`, `privado.conteo_operaciones_idempotencia`.
+- **RPC**: `iniciar_sesion_conteo`, `registrar_linea_conteo`, `confirmar_sesion_conteo`, `cancelar_sesion_conteo`; interna `privado.ajustar_stock_por_conteo`.
+- **Reglas**:
+  - Una sesión abierta por ubicación. Administrador o almacenero inician, continúan, confirman y cancelan.
+  - Lo no contado no se toca; contar 0 es distinto de no contar.
+  - La cantidad del sistema se oculta al contar (solo interfaz) y las diferencias se ven al revisar.
+  - Una línea por producto y lote; al repetir, sumar conserva el stock del primer conteo y reemplazar toma el actual.
+  - Diferencia = contado − stock del momento, aplicada sobre el actual. Un movimiento de ajuste por producto, motivo "Conteo físico", sin cambiar el costo promedio; diferencia 0 no genera movimiento.
+  - Si algún lote quedaría negativo, el producto entero queda en conflicto y el resto se confirma. En conflicto solo se reemplaza, y hay que recontar los lotes marcados.
+  - El conteo puede aumentar un lote vencido (la app avisará).
+  - No se cuentan productos inactivos. Con líneas sin confirmar en una sesión abierta no se puede desactivar el producto ni cambiar si controla vencimiento. No se desactiva una ubicación con sesión abierta.
+  - El administrador puede anular un ajuste de conteo.
 
 ### Reglas de negocio
 
