@@ -10,7 +10,7 @@
 SaaS multiempresa de punto de venta e inventario para negocios de cualquier tamaño, desde una tienda pequeña hasta una mediana empresa con varias sucursales y almacenes. Primero Bolivia, luego Sudamérica. Crece hacia ERP (compras, producción, envíos) y después CRM. Cada tarea lee solo el documento que necesita dentro de `docs/`.
 
 ## Stack
-Flutter/Dart (web, Android, iOS) y Supabase (Postgres, Auth, RLS, Storage). Gestor de estado y navegación: Riverpod (estado) y go_router (navegación).
+Flutter/Dart (web, Android, iOS) y Supabase (Postgres, Auth, RLS, Storage). Gestor de estado y navegación: Riverpod (estado) y go_router (navegación). Carpetas por función (auth, catálogo, inventario); de la skill de arquitectura se toman las capas, no ChangeNotifier, provider ni get_it.
 
 ## Reglas que no se rompen
 - Multiempresa: toda tabla operativa lleva `empresa_id`. La seguridad real es RLS, no la interfaz.

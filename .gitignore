@@ -33,3 +33,6 @@ supabase/docker/volumes/
 # Temporales del sistema
 .DS_Store
 Thumbs.db
+
+# Editor
+.idea/
