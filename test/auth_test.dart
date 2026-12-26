@@ -12,9 +12,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'fake_auth_repository.dart';
 
-Widget _app(FakeAuthRepository fake) {
+Widget _app(FakeAuthRepository fake, {bool? googleSignInAvailable}) {
   return ProviderScope(
-    overrides: [authRepositoryProvider.overrideWithValue(fake)],
+    overrides: [
+      authRepositoryProvider.overrideWithValue(fake),
+      if (googleSignInAvailable != null)
+        googleSignInAvailableProvider.overrideWithValue(googleSignInAvailable),
+    ],
     child: const MyApp(),
   );
 }
@@ -167,6 +171,34 @@ void main() {
     expect(fake.calls, contains('signOut'));
     expect(find.byType(SignInScreen), findsOneWidget);
     expect(find.byType(ThemePreviewScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Google aparece y llama signInWithGoogle', (tester) async {
+    final fake = FakeAuthRepository();
+    addTearDown(fake.dispose);
+
+    await tester.pumpWidget(_app(fake, googleSignInAvailable: true));
+    await _pumpRoute(tester);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.authContinueWithGoogle), findsOneWidget);
+    await tester.tap(find.text(l10n.authContinueWithGoogle));
+    await _pumpRoute(tester);
+
+    expect(fake.calls, contains('signInWithGoogle'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Google no aparece si no está disponible', (tester) async {
+    final fake = FakeAuthRepository();
+    addTearDown(fake.dispose);
+
+    await tester.pumpWidget(_app(fake, googleSignInAvailable: false));
+    await _pumpRoute(tester);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.authContinueWithGoogle), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

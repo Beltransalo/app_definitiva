@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'auth_error_message.dart';
 import 'auth_layout.dart';
+import 'google_sign_in_button.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
@@ -122,6 +123,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             onPressed: _submitting ? null : _submit,
             child: Text(l10n.authCreateAccountButton),
           ),
+          const SizedBox(height: 12),
+          GoogleSignInButton(enabled: !_submitting),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _submitting ? null : () => context.go('/ingresar'),

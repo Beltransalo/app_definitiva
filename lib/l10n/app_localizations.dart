@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'Ingresar'**
   String get authSignInButton;
 
+  /// No description provided for @authContinueWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get authContinueWithGoogle;
+
   /// No description provided for @authCreateAccountButton.
   ///
   /// In es, this message translates to:

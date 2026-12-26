@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +13,7 @@ abstract class AuthRepository {
   Future<void> signIn(String email, String password);
   Future<void> signUp(String email, String password);
   Future<void> resendConfirmation(String email);
+  Future<bool> signInWithGoogle();
   Future<void> signOut();
 }
 
@@ -40,6 +42,14 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> resendConfirmation(String email) async {
     await _client.auth.resend(email: email, type: OtpType.signup);
+  }
+
+  @override
+  Future<bool> signInWithGoogle() {
+    return _client.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: kIsWeb ? Uri.base.origin : null,
+    );
   }
 
   @override
@@ -73,6 +83,11 @@ class UnconfiguredAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<bool> signInWithGoogle() async {
+    throw StateError('Supabase is not configured');
+  }
+
+  @override
   Future<void> signOut() async {
     throw StateError('Supabase is not configured');
   }
@@ -84,3 +99,5 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   }
   return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
 });
+
+final googleSignInAvailableProvider = Provider<bool>((ref) => kIsWeb);

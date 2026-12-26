@@ -13,6 +13,7 @@ class FakeAuthRepository implements AuthRepository {
   Object? signUpError;
   Object? resendError;
   Object? signOutError;
+  Object? signInWithGoogleError;
 
   final List<String> calls = [];
   String? lastEmail;
@@ -69,6 +70,15 @@ class FakeAuthRepository implements AuthRepository {
     }
     _signedIn = false;
     _emitChange();
+  }
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    calls.add('signInWithGoogle');
+    if (signInWithGoogleError != null) {
+      throw signInWithGoogleError!;
+    }
+    return true;
   }
 
   Future<void> dispose() => _changes.close();

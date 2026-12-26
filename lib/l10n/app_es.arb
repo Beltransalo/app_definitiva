@@ -24,6 +24,7 @@
   "authShowPassword": "Mostrar contraseña",
   "authHidePassword": "Ocultar contraseña",
   "authSignInButton": "Ingresar",
+  "authContinueWithGoogle": "Continuar con Google",
   "authCreateAccountButton": "Crear cuenta",
   "authHaveAccount": "Ya tengo cuenta",
   "authCheckEmailAction": "Revisar mi correo",
