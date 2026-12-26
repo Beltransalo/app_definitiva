@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Point of sale",
+  "commonAccept": "Accept",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonRetry": "Retry",
+  "commonBack": "Back",
+  "commonSearch": "Search",
+  "commonLoading": "Loading..."
+}

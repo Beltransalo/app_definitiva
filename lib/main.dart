@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_preview_screen.dart';
+import 'l10n/app_localizations.dart';
 
 void main() {
   runApp(const MyApp());
@@ -30,7 +31,13 @@ class _MyAppState extends State<MyApp> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         return MaterialApp(
-          title: 'Punto de venta',
+          onGenerateTitle: (context) =>
+              AppLocalizations.of(context).appTitle,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightForWidth(width),
           darkTheme: AppTheme.darkForWidth(width),

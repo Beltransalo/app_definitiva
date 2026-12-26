@@ -1,0 +1,11 @@
+{
+  "@@locale": "es",
+  "appTitle": "Punto de venta",
+  "commonAccept": "Aceptar",
+  "commonCancel": "Cancelar",
+  "commonSave": "Guardar",
+  "commonRetry": "Reintentar",
+  "commonBack": "Volver",
+  "commonSearch": "Buscar",
+  "commonLoading": "Cargando..."
+}
