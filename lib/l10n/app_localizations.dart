@@ -199,6 +199,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuando agregues productos aparecerán aquí.'**
   String get stateEmptyMessage;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get authSignInTitle;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get authEmailLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get authHidePassword;
+
+  /// No description provided for @authSignInButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar'**
+  String get authSignInButton;
+
+  /// No description provided for @authCreateAccountButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authCreateAccountButton;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo cuenta'**
+  String get authHaveAccount;
+
+  /// No description provided for @authCheckEmailAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar mi correo'**
+  String get authCheckEmailAction;
+
+  /// No description provided for @authCheckEmailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu correo'**
+  String get authCheckEmailTitle;
+
+  /// No description provided for @authCheckEmailMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el correo puede registrarse, recibirás un enlace. Confírmalo y luego ingresa. Si la página del enlace muestra un error, igual intenta ingresar.'**
+  String get authCheckEmailMessage;
+
+  /// No description provided for @authGoToSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a ingresar'**
+  String get authGoToSignIn;
+
+  /// No description provided for @authResend.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar'**
+  String get authResend;
+
+  /// No description provided for @authResendSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el correo puede registrarse, recibirás un enlace.'**
+  String get authResendSent;
+
+  /// No description provided for @authSignOutTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get authSignOutTooltip;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo electrónico.'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un correo electrónico válido.'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu contraseña.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos 8 caracteres.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo o contraseña incorrectos.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorEmailNotConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo antes de ingresar. Revisa tu bandeja de entrada.'**
+  String get authErrorEmailNotConfirmed;
+
+  /// No description provided for @authErrorRateLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera un momento e inténtalo de nuevo.'**
+  String get authErrorRateLimit;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña es demasiado débil. Usa al menos 8 caracteres.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo electrónico no es válido.'**
+  String get authErrorEmailInvalid;
+
+  /// No description provided for @authErrorEmailNotAuthorized.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede registrar este correo electrónico.'**
+  String get authErrorEmailNotAuthorized;
+
+  /// No description provided for @authErrorNoConnection.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e inténtalo de nuevo.'**
+  String get authErrorNoConnection;
 }
 
 class _AppLocalizationsDelegate

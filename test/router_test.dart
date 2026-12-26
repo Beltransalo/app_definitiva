@@ -1,10 +1,13 @@
 import 'package:app_definitiva/core/router/app_router.dart';
 import 'package:app_definitiva/core/router/not_found_screen.dart';
 import 'package:app_definitiva/core/theme/theme_preview_screen.dart';
+import 'package:app_definitiva/features/auth/data/auth_repository.dart';
 import 'package:app_definitiva/l10n/app_localizations.dart';
 import 'package:app_definitiva/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_auth_repository.dart';
 
 Future<void> _pumpTransition(WidgetTester tester) async {
   await tester.pump();
@@ -14,7 +17,14 @@ Future<void> _pumpTransition(WidgetTester tester) async {
 void main() {
   testWidgets('ruta inexistente muestra NotFoundScreen y el botón vuelve a /',
       (tester) async {
-    await tester.pumpWidget(ProviderScope(child: const MyApp()));
+    final fake = FakeAuthRepository(signedIn: true);
+    addTearDown(fake.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(fake)],
+        child: const MyApp(),
+      ),
+    );
     await tester.pump();
 
     expect(find.byType(ThemePreviewScreen), findsOneWidget);

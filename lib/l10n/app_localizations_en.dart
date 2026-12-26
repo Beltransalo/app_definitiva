@@ -62,4 +62,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stateEmptyMessage =>
       'When you add products, they will appear here.';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authSignUpTitle => 'Create account';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authSignInButton => 'Sign in';
+
+  @override
+  String get authCreateAccountButton => 'Create account';
+
+  @override
+  String get authHaveAccount => 'I already have an account';
+
+  @override
+  String get authCheckEmailAction => 'Check my email';
+
+  @override
+  String get authCheckEmailTitle => 'Check your email';
+
+  @override
+  String get authCheckEmailMessage =>
+      'If the email can be registered, you will receive a link. Confirm it and then sign in. If the link page shows an error, try signing in anyway.';
+
+  @override
+  String get authGoToSignIn => 'Go to sign in';
+
+  @override
+  String get authResend => 'Resend';
+
+  @override
+  String get authResendSent =>
+      'If the email can be registered, you will receive a link.';
+
+  @override
+  String get authSignOutTooltip => 'Sign out';
+
+  @override
+  String get authEmailRequired => 'Enter your email.';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get authPasswordRequired => 'Enter your password.';
+
+  @override
+  String get authPasswordTooShort => 'Password must be at least 8 characters.';
+
+  @override
+  String get authErrorInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get authErrorEmailNotConfirmed =>
+      'Confirm your email before signing in. Check your inbox.';
+
+  @override
+  String get authErrorRateLimit =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authErrorWeakPassword =>
+      'The password is too weak. Use at least 8 characters.';
+
+  @override
+  String get authErrorEmailInvalid => 'The email address is not valid.';
+
+  @override
+  String get authErrorEmailNotAuthorized =>
+      'This email address cannot be registered.';
+
+  @override
+  String get authErrorNoConnection =>
+      'No connection. Check your internet and try again.';
 }

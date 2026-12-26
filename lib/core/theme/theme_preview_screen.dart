@@ -10,10 +10,12 @@ class ThemePreviewScreen extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.onToggleTheme,
+    this.onSignOut,
   });
 
   final bool isDark;
   final VoidCallback onToggleTheme;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,12 @@ class ThemePreviewScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Vista previa del tema'),
         actions: [
+          if (onSignOut != null)
+            IconButton(
+              onPressed: onSignOut,
+              tooltip: l10n.authSignOutTooltip,
+              icon: const Icon(Icons.logout_outlined),
+            ),
           IconButton(
             onPressed: onToggleTheme,
             icon: Icon(

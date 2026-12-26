@@ -4,11 +4,14 @@ import 'package:app_definitiva/core/theme/app_theme.dart';
 import 'package:app_definitiva/core/theme/theme_mode_provider.dart';
 import 'package:app_definitiva/core/theme/theme_preview_screen.dart';
 import 'package:app_definitiva/core/widgets/state_views.dart';
+import 'package:app_definitiva/features/auth/data/auth_repository.dart';
 import 'package:app_definitiva/l10n/app_localizations.dart';
 import 'package:app_definitiva/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_auth_repository.dart';
 
 double _channel(double value) {
   return value <= 0.04045
@@ -374,7 +377,14 @@ void main() {
         tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
       );
 
-      await tester.pumpWidget(ProviderScope(child: const MyApp()));
+      final fake = FakeAuthRepository(signedIn: true);
+      addTearDown(fake.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(fake)],
+          child: const MyApp(),
+        ),
+      );
       await tester.pump();
 
       expect(tester.takeException(), isNull);
@@ -383,11 +393,18 @@ void main() {
       expect(find.byType(FilledButton), findsNWidgets(2));
       expect(find.byType(OutlinedButton), findsOneWidget);
       expect(find.byType(TextButton), findsOneWidget);
-      expect(find.byType(IconButton), findsOneWidget);
+      expect(find.byType(IconButton), findsNWidgets(2));
     });
 
     testWidgets('el botón alterna entre claro y oscuro', (tester) async {
-      await tester.pumpWidget(ProviderScope(child: const MyApp()));
+      final fake = FakeAuthRepository(signedIn: true);
+      addTearDown(fake.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(fake)],
+          child: const MyApp(),
+        ),
+      );
       await tester.pump();
 
       final context = tester.element(find.byType(ThemePreviewScreen));
@@ -395,18 +412,20 @@ void main() {
       expect(container.read(themeModeProvider), ThemeMode.light);
       expect(Theme.of(context).brightness, Brightness.light);
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byIcon(Icons.dark_mode_outlined));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       expect(container.read(themeModeProvider), ThemeMode.dark);
       expect(Theme.of(context).brightness, Brightness.dark);
+      expect(find.byIcon(Icons.wb_sunny_outlined), findsOneWidget);
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byIcon(Icons.wb_sunny_outlined));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(container.read(themeModeProvider), ThemeMode.light);
       expect(Theme.of(context).brightness, Brightness.light);
+      expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
     });
 
     testWidgets('cambia la tipografía al redimensionar de móvil a web', (
@@ -414,8 +433,15 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      final fake = FakeAuthRepository(signedIn: true);
+      addTearDown(fake.dispose);
 
-      await tester.pumpWidget(ProviderScope(child: const MyApp()));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(fake)],
+          child: const MyApp(),
+        ),
+      );
       await tester.pump();
       final context = tester.element(find.byType(ThemePreviewScreen));
       expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 24);
