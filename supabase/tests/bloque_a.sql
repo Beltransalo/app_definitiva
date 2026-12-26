@@ -28,6 +28,10 @@ begin
   end if;
 end $$;
 
+-- Paso 7a: segundo administrador de A sin empresa propia
+insert into auth.users (id, email, email_confirmed_at, aud, role) values
+  ('9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a', 'admin.c@example.test', now(), 'authenticated', 'authenticated');
+
 -- A1: un correo sin verificar no puede crear empresa
 reset role;
 select set_config('request.jwt.claims', '{"sub":"55555555-5555-4555-8555-555555555555","role":"authenticated"}', true);
@@ -627,7 +631,7 @@ begin
   values (
     'c1000000-0000-4000-8000-000000000005',
     'a0000000-0000-4000-8000-000000000001',
-    'admin.b@example.test',
+    'admin.c@example.test',
     '  Beto Admin  ',
     'administrador',
     'a1000000-0000-4000-8000-000000000001'
@@ -635,7 +639,7 @@ begin
   if not exists (
     select 1 from public.miembros_empresa
     where id = 'c1000000-0000-4000-8000-000000000005'
-      and usuario_id = '22222222-2222-4222-8222-222222222222'
+      and usuario_id = '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a'
       and nombre = 'Beto Admin'
       and rol = 'administrador' and ver_costos and vender
       and acceso_activado_en is not null
@@ -1088,7 +1092,7 @@ begin
   end if;
   if not exists (
     select 1 from public.nombres_miembros('a0000000-0000-4000-8000-000000000001')
-    where usuario_id = '22222222-2222-4222-8222-222222222222' and nombre = 'Beto Admin'
+    where usuario_id = '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a' and nombre = 'Beto Admin'
   ) then
     raise exception 'FALLO A14: nombres no incluye miembro desactivado';
   end if;

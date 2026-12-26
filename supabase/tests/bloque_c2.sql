@@ -510,7 +510,7 @@ begin
          from public.movimiento_precios_compra
          where empresa_id = v_emp
            and movimiento_id = 'ea900001-0000-4000-8000-000000000004')
-        is distinct from array[2400, 3000]
+        is distinct from array[2400, 3000]::bigint[]
      or exists (
        select 1 from public.movimiento_precios_compra
        where empresa_id = v_emp
