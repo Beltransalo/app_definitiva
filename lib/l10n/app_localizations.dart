@@ -145,6 +145,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cargando...'**
   String get commonLoading;
+
+  /// No description provided for @configErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración incompleta'**
+  String get configErrorTitle;
+
+  /// No description provided for @configErrorMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY. Ejecuta la app con --dart-define-from-file=.env.'**
+  String get configErrorMessage;
 }
 
 class _AppLocalizationsDelegate

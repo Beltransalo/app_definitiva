@@ -7,5 +7,7 @@
   "commonRetry": "Reintentar",
   "commonBack": "Volver",
   "commonSearch": "Buscar",
-  "commonLoading": "Cargando..."
+  "commonLoading": "Cargando...",
+  "configErrorTitle": "Configuración incompleta",
+  "configErrorMessage": "Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY. Ejecuta la app con --dart-define-from-file=.env."
 }

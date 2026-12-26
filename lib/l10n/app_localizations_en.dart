@@ -32,4 +32,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonLoading => 'Loading...';
+
+  @override
+  String get configErrorTitle => 'Incomplete configuration';
+
+  @override
+  String get configErrorMessage =>
+      'SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are missing. Run the app with --dart-define-from-file=.env.';
 }
