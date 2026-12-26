@@ -1,30 +1,440 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-
+import 'package:app_definitiva/core/theme/app_theme.dart';
+import 'package:app_definitiva/core/theme/theme_preview_screen.dart';
 import 'package:app_definitiva/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+double _channel(double value) {
+  return value <= 0.04045
+      ? value / 12.92
+      : math.pow((value + 0.055) / 1.055, 2.4).toDouble();
+}
+
+double _luminance(Color color) {
+  return 0.2126 * _channel(color.r) +
+      0.7152 * _channel(color.g) +
+      0.0722 * _channel(color.b);
+}
+
+double _contrast(Color first, Color second) {
+  final a = _luminance(first);
+  final b = _luminance(second);
+  final lighter = math.max(a, b);
+  final darker = math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void _expectContrast(
+  Color foreground,
+  Color background,
+  double minimum,
+  String label,
+) {
+  final ratio = _contrast(foreground, background);
+  expect(
+    ratio,
+    greaterThanOrEqualTo(minimum),
+    reason: '$label: contraste ${ratio.toStringAsFixed(2)} < $minimum',
+  );
+}
+
+bool _hasTabularFigures(TextStyle? style) {
+  return style?.fontFeatures?.any((feature) => feature.feature == 'tnum') ??
+      false;
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('tema según docs/diseno.md', () {
+    test('marca y acentos pedidos', () {
+      expect(AppTheme.brand, const Color(0xFF2563EB));
+      expect(AppTheme.light.colorScheme.primary, const Color(0xFF2563EB));
+      expect(AppTheme.dark.colorScheme.primary, const Color(0xFF60A5FA));
+      expect(AppTheme.light.colorScheme.secondary, const Color(0xFF2563EB));
+      expect(AppTheme.dark.colorScheme.secondary, const Color(0xFF60A5FA));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      final darkStatus = AppTheme.dark.extension<AppStatusColors>()!;
+      expect(darkStatus.error, const Color(0xFFF87171));
+      expect(darkStatus.errorLabelBackground, const Color(0xFFEF4444));
+      expect(darkStatus.errorLabelForeground, const Color(0xFF0A0D12));
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('tipografía móvil y web', () {
+      final mobile = AppTheme.light.textTheme;
+      expect(mobile.bodyMedium?.fontFamily, 'Montserrat');
+      expect(mobile.headlineSmall?.fontSize, 24);
+      expect(mobile.headlineSmall?.fontWeight, FontWeight.w600);
+      expect(mobile.headlineSmall?.height, 1.2);
+      expect(mobile.headlineSmall?.letterSpacing, -0.48);
+      expect(mobile.titleMedium?.fontSize, 18);
+      expect(mobile.titleMedium?.fontWeight, FontWeight.w600);
+      expect(mobile.titleMedium?.height, 1.25);
+      expect(mobile.bodyLarge?.fontSize, 16);
+      expect(mobile.bodyLarge?.fontWeight, FontWeight.w400);
+      expect(mobile.bodyLarge?.height, 1.5);
+      expect(mobile.bodyMedium?.fontSize, 15);
+      expect(mobile.bodyMedium?.fontWeight, FontWeight.w400);
+      expect(mobile.bodyMedium?.height, 1.45);
+      expect(mobile.labelLarge?.fontSize, 16);
+      expect(mobile.labelLarge?.fontWeight, FontWeight.w600);
+      expect(mobile.labelMedium?.fontSize, 13);
+      expect(mobile.labelMedium?.fontWeight, FontWeight.w500);
+      expect(mobile.labelSmall?.fontSize, 12);
+      expect(mobile.labelSmall?.fontWeight, FontWeight.w600);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      final web = AppTheme.lightWeb.textTheme;
+      expect(web.bodyMedium?.fontFamily, 'Montserrat');
+      expect(web.headlineSmall?.fontSize, 26);
+      expect(web.headlineSmall?.fontWeight, FontWeight.w600);
+      expect(web.headlineSmall?.height, 1.2);
+      expect(web.headlineSmall?.letterSpacing, -0.52);
+      expect(web.titleMedium?.fontSize, 18);
+      expect(web.titleMedium?.fontWeight, FontWeight.w600);
+      expect(web.titleMedium?.height, 1.25);
+      expect(web.bodyLarge?.fontSize, 15);
+      expect(web.bodyLarge?.fontWeight, FontWeight.w400);
+      expect(web.bodyLarge?.height, 1.45);
+      expect(web.bodyMedium?.fontSize, 14);
+      expect(web.bodyMedium?.fontWeight, FontWeight.w400);
+      expect(web.bodyMedium?.height, 1.45);
+      expect(web.labelLarge?.fontSize, 15);
+      expect(web.labelLarge?.fontWeight, FontWeight.w600);
+      expect(web.labelMedium?.fontSize, 12);
+      expect(web.labelMedium?.fontWeight, FontWeight.w600);
+      expect(web.labelSmall?.fontSize, 12);
+      expect(web.labelSmall?.fontWeight, FontWeight.w600);
+
+      final mobileStyles = AppTheme.light.extension<AppTextStyles>()!;
+      expect(mobileStyles.price.fontSize, 16);
+      expect(mobileStyles.price.fontWeight, FontWeight.w600);
+      expect(mobileStyles.total.fontSize, 24);
+      expect(mobileStyles.total.fontWeight, FontWeight.w600);
+      expect(_hasTabularFigures(mobileStyles.price), isTrue);
+      expect(_hasTabularFigures(mobileStyles.total), isTrue);
+
+      final webStyles = AppTheme.lightWeb.extension<AppTextStyles>()!;
+      expect(webStyles.cell.fontSize, 14);
+      expect(webStyles.cell.fontWeight, FontWeight.w400);
+      expect(webStyles.amount.fontSize, 14);
+      expect(webStyles.amount.fontWeight, FontWeight.w600);
+      expect(webStyles.shortcut.fontSize, 12);
+      expect(webStyles.shortcut.fontWeight, FontWeight.w500);
+      expect(_hasTabularFigures(webStyles.amount), isTrue);
+    });
+
+    test('estilos de tienda móvil y escritorio', () {
+      final mobile = AppTheme.light.extension<AppTextStyles>()!;
+      expect(mobile.storeCover.fontSize, 28);
+      expect(mobile.storeCover.fontWeight, FontWeight.w700);
+      expect(mobile.storeCover.height, 1.15);
+      expect(mobile.storeSection.fontSize, 22);
+      expect(mobile.storeSection.fontWeight, FontWeight.w600);
+      expect(mobile.storeProduct.fontSize, 16);
+      expect(mobile.storeProduct.fontWeight, FontWeight.w500);
+      expect(mobile.storePriceCard.fontSize, 16);
+      expect(mobile.storePriceCard.fontWeight, FontWeight.w600);
+      expect(mobile.storePriceDetail.fontSize, 18);
+      expect(mobile.storePriceDetail.fontWeight, FontWeight.w600);
+      expect(mobile.storeStrikethrough.fontSize, 14);
+      expect(mobile.storeStrikethrough.fontWeight, FontWeight.w400);
+      expect(mobile.storeStrikethrough.decoration, TextDecoration.lineThrough);
+      expect(
+        mobile.storeStrikethrough.color,
+        AppTheme.light.colorScheme.onSurfaceVariant,
+      );
+      expect(mobile.storeDescription.fontSize, 15);
+      expect(mobile.storeDescription.fontWeight, FontWeight.w400);
+      expect(mobile.storeCta.fontSize, 15);
+      expect(mobile.storeCta.fontWeight, FontWeight.w600);
+      expect(mobile.storeLabel.fontSize, 12);
+      expect(mobile.storeLabel.fontWeight, FontWeight.w600);
+      expect(mobile.storeTrust.fontSize, 13);
+      expect(mobile.storeTrust.fontWeight, FontWeight.w400);
+
+      final web = AppTheme.lightWeb.extension<AppTextStyles>()!;
+      expect(web.storeCover.fontSize, 40);
+      expect(web.storeSection.fontSize, 24);
+      expect(web.storeProduct.fontSize, 18);
+      expect(web.storePriceCard.fontSize, 18);
+      expect(web.storePriceDetail.fontSize, 20);
+      expect(web.storeDescription.fontSize, 16);
+      expect(web.storeCta.fontSize, 16);
+      expect(web.storeTrust.fontSize, 14);
+
+      for (final style in [
+        mobile.storePriceCard,
+        mobile.storePriceDetail,
+        mobile.storeStrikethrough,
+        web.storePriceCard,
+        web.storePriceDetail,
+        web.storeStrikethrough,
+      ]) {
+        expect(_hasTabularFigures(style), isTrue);
+      }
+      for (final styles in [mobile, web]) {
+        for (final style in [
+          styles.price,
+          styles.total,
+          styles.cell,
+          styles.amount,
+          styles.shortcut,
+          styles.storeCover,
+          styles.storeSection,
+          styles.storeProduct,
+          styles.storePriceCard,
+          styles.storePriceDetail,
+          styles.storeStrikethrough,
+          styles.storeDescription,
+          styles.storeCta,
+          styles.storeLabel,
+          styles.storeTrust,
+        ]) {
+          expect(style.fontFamily, 'Montserrat');
+          expect(style.fontStyle, FontStyle.normal);
+          expect(style.fontSize, greaterThanOrEqualTo(12));
+          expect(
+            style.fontWeight?.value,
+            greaterThanOrEqualTo(FontWeight.w400.value),
+          );
+        }
+      }
+    });
+
+    test('botón relleno usa marca, texto blanco y alto mínimo 48', () {
+      for (final theme in [
+        AppTheme.light,
+        AppTheme.dark,
+        AppTheme.lightWeb,
+        AppTheme.darkWeb,
+      ]) {
+        final style = theme.filledButtonTheme.style!;
+        final background = style.backgroundColor?.resolve(<WidgetState>{});
+        final foreground = style.foregroundColor?.resolve(<WidgetState>{});
+        final minimumSize = style.minimumSize?.resolve(<WidgetState>{});
+        expect(background, AppTheme.brand);
+        expect(foreground, const Color(0xFFFFFFFF));
+        expect(minimumSize?.height, greaterThanOrEqualTo(48));
+        expect(minimumSize?.width, greaterThanOrEqualTo(48));
+      }
+    });
+  });
+
+  group('contraste del tema', () {
+    final themes = <String, ThemeData>{
+      'claro móvil': AppTheme.light,
+      'oscuro móvil': AppTheme.dark,
+      'claro web': AppTheme.lightWeb,
+      'oscuro web': AppTheme.darkWeb,
+    };
+
+    for (final entry in themes.entries) {
+      final mode = entry.key;
+      final theme = entry.value;
+      final scheme = theme.colorScheme;
+      final status = theme.extension<AppStatusColors>()!;
+
+      final backgrounds = <String, Color>{
+        'fondo': theme.scaffoldBackgroundColor,
+        'surface': scheme.surface,
+      };
+
+      test('$mode: texto y estados cumplen 4.5:1', () {
+        for (final bgEntry in backgrounds.entries) {
+          final bgName = bgEntry.key;
+          final bg = bgEntry.value;
+
+          _expectContrast(
+            scheme.onSurface,
+            bg,
+            4.5,
+            '$mode texto principal sobre $bgName',
+          );
+          _expectContrast(
+            scheme.onSurfaceVariant,
+            bg,
+            4.5,
+            '$mode texto secundario sobre $bgName',
+          );
+          _expectContrast(
+            scheme.secondary,
+            bg,
+            4.5,
+            '$mode acento/enlace sobre $bgName',
+          );
+          _expectContrast(
+            scheme.error,
+            bg,
+            4.5,
+            '$mode error sobre $bgName',
+          );
+          _expectContrast(
+            status.success,
+            bg,
+            4.5,
+            '$mode éxito sobre $bgName',
+          );
+          _expectContrast(
+            status.warning,
+            bg,
+            4.5,
+            '$mode alerta sobre $bgName',
+          );
+          _expectContrast(
+            status.error,
+            bg,
+            4.5,
+            '$mode error de estado sobre $bgName',
+          );
+        }
+      });
+
+      test('$mode: bordes de controles y foco cumplen 3:1', () {
+        for (final bgEntry in backgrounds.entries) {
+          final bgName = bgEntry.key;
+          final bg = bgEntry.value;
+
+          _expectContrast(
+            scheme.outline,
+            bg,
+            3,
+            '$mode borde de campos sobre $bgName',
+          );
+          _expectContrast(
+            scheme.secondary,
+            bg,
+            3,
+            '$mode foco sobre $bgName',
+          );
+        }
+      });
+
+      test('$mode: botón primario blanco cumple 4.5:1', () {
+        _expectContrast(
+          const Color(0xFFFFFFFF),
+          AppTheme.brand,
+          4.5,
+          '$mode texto blanco sobre botón primario',
+        );
+        _expectContrast(
+          scheme.onPrimary,
+          scheme.primary,
+          4.5,
+          '$mode onPrimary sobre primary',
+        );
+      });
+
+      test('$mode: etiquetas de estado cumplen 4.5:1', () {
+        _expectContrast(
+          status.successLabelForeground,
+          status.successLabelBackground,
+          4.5,
+          '$mode etiqueta éxito',
+        );
+        _expectContrast(
+          status.warningLabelForeground,
+          status.warningLabelBackground,
+          4.5,
+          '$mode etiqueta alerta',
+        );
+        _expectContrast(
+          status.errorLabelForeground,
+          status.errorLabelBackground,
+          4.5,
+          '$mode etiqueta error',
+        );
+      });
+    }
+  });
+
+  group('muestra del tema', () {
+    testWidgets('arranca en claro aunque el sistema esté en oscuro', (
+      tester,
+    ) async {
+      tester.binding.platformDispatcher.platformBrightnessTestValue =
+          Brightness.dark;
+      addTearDown(
+        tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
+      );
+
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final context = tester.element(find.byType(ThemePreviewScreen));
+      expect(Theme.of(context).brightness, Brightness.light);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsOneWidget);
+      expect(find.byType(TextButton), findsOneWidget);
+      expect(find.byType(IconButton), findsOneWidget);
+    });
+
+    testWidgets('el botón alterna entre claro y oscuro', (tester) async {
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(ThemePreviewScreen));
+      expect(Theme.of(context).brightness, Brightness.light);
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(Theme.of(context).brightness, Brightness.dark);
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pumpAndSettle();
+      expect(Theme.of(context).brightness, Brightness.light);
+    });
+
+    testWidgets('cambia la tipografía al redimensionar de móvil a web', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(ThemePreviewScreen));
+      expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 24);
+      expect(find.textContaining('precio'), findsWidgets);
+      expect(find.textContaining('tienda · portada'), findsOneWidget);
+
+      await tester.binding.setSurfaceSize(const Size(900, 900));
+      await tester.pumpAndSettle();
+      final webContext = tester.element(find.byType(ThemePreviewScreen));
+      expect(Theme.of(webContext).textTheme.headlineSmall?.fontSize, 26);
+      expect(find.textContaining('monto'), findsWidgets);
+      expect(find.textContaining('tienda · portada'), findsOneWidget);
+    });
+
+    testWidgets('se dibuja en modo claro sin excepciones', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: ThemePreviewScreen(isDark: false, onToggleTheme: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsOneWidget);
+      expect(find.byType(TextButton), findsOneWidget);
+    });
+
+    testWidgets('se dibuja en modo oscuro sin excepciones', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: ThemePreviewScreen(isDark: true, onToggleTheme: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsOneWidget);
+      expect(find.byType(TextButton), findsOneWidget);
+    });
   });
 }
