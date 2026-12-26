@@ -5,7 +5,7 @@ Todos los colores y la tipografía viven en un solo archivo de tema.
 ## Tema
 - Modos claro y oscuro. Por defecto: claro. El oscuro se elige en Ajustes (se hará después).
 - El color de marca se define en un solo lugar. Más adelante cada empresa podrá personalizarlo; el modo claro u oscuro lo elige cada usuario.
-- Color de marca inicial: petróleo #0F6B75.
+- Color de marca inicial: azul #2563EB.
 - El texto sobre la marca (claro u oscuro) se decide por contraste; un color de empresa ilegible se ajusta.
 - Éxito, alerta y error no se personalizan.
 
@@ -19,13 +19,14 @@ Todos los colores y la tipografía viven en un solo archivo de tema.
 | Borde de campos y controles | #64748B | #64748B |
 | Texto principal | #0F172A | #F1F5F9 |
 | Texto secundario | #475569 | #94A3B8 |
-| Botón principal (relleno, texto #FFFFFF) | #0F6B75 | #0F6B75 |
-| Enlaces, texto de acento y foco | #0F6B75 | #5CC8D4 |
+| Botón principal (relleno, texto #FFFFFF) | #2563EB | #2563EB |
+| Enlaces, texto de acento y foco | #2563EB | #60A5FA |
 | Éxito: pagado, confirmado, en stock | #15803D | #10B981 |
 | Alerta: pendiente, stock bajo, en tránsito | #B45309 | #F59E0B |
 | Error: cancelado, agotado, vencido | #B91C1C | #F87171 |
 
 - Texto sobre rellenos de éxito, alerta o error: #FFFFFF en claro, #0A0D12 en oscuro.
+- En oscuro, relleno de error #EF4444; texto e iconos de error #F87171.
 - No usar negro puro (#000000) en superficies largas.
 - Contraste mínimo: texto 4.5:1; bordes de campos, iconos y foco 3:1. El botón relleno se identifica por su texto.
 - Un solo botón relleno principal por pantalla.
@@ -59,6 +60,24 @@ Todos los colores y la tipografía viven en un solo archivo de tema.
 
 - Tablas: texto a la izquierda, números a la derecha, estados centrados o a la izquierda.
 - Párrafos de 60 a 75 caracteres (560 a 680 px).
+
+### Tienda online
+| Uso | Peso | Tamaño |
+|---|---|---|
+| Portada (interlineado 1.15) | 700 | 32-44 escritorio; 26-32 móvil |
+| Secciones y categorías | 600 | 20-26 |
+| Nombre de producto (máximo 2 líneas) | 500-600 | 16-18 |
+| Precio (cifras tabulares) | 600 | 18-22 ficha; 16-18 tarjeta |
+| Precio tachado (atenuado, menor que el vigente) | 400 | |
+| Descripción | 400 | 15-16 |
+| Botones de compra | 600 | 15-16 |
+| Etiquetas | 600 | 12 |
+| Envío y garantía | 400 | 13-14 |
+
+### Combinaciones
+- Portada y cuerpo: 700 + 400. Encabezados y operación: 600 + 400.
+- Etiquetas y montos: 500 + 600. Atajos (500, 12 px) y montos: 500 + 600.
+- Menos de 600 px de ancho usa la escala móvil; desde 600, la web.
 
 ## Densidad y espaciado
 Modo equilibrado. Márgenes laterales 16 px. Padding de tarjetas 14 a 16 px. Esquinas de tarjetas 16 a 18 px. Áreas táctiles de 48 px o más.
