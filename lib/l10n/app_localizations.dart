@@ -157,6 +157,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY. Ejecuta la app con --dart-define-from-file=.env.'**
   String get configErrorMessage;
+
+  /// No description provided for @commonError.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal. Inténtalo de nuevo.'**
+  String get commonError;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Página no encontrada'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección que buscaste no existe o fue movida.'**
+  String get notFoundMessage;
+
+  /// No description provided for @notFoundGoHome.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al inicio'**
+  String get notFoundGoHome;
+
+  /// No description provided for @statesSectionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estados comunes'**
+  String get statesSectionTitle;
+
+  /// No description provided for @stateEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin productos'**
+  String get stateEmptyTitle;
+
+  /// No description provided for @stateEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando agregues productos aparecerán aquí.'**
+  String get stateEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

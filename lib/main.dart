@@ -4,8 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/config_error_screen.dart';
 import 'core/config/env.dart';
+import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/theme_preview_screen.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -19,31 +20,20 @@ Future<void> main() async {
   runApp(ProviderScope(child: MyApp(configured: Env.isConfigured)));
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key, this.configured = true});
 
   final bool configured;
 
   @override
-  State<MyApp> createState() => _MyAppState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final router = ref.watch(routerProvider);
 
-class _MyAppState extends State<MyApp> {
-  ThemeMode _themeMode = ThemeMode.light;
-
-  void _toggleTheme() {
-    setState(() {
-      _themeMode =
-          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        return MaterialApp(
+        return MaterialApp.router(
           onGenerateTitle: (context) =>
               AppLocalizations.of(context).appTitle,
           localizationsDelegates: [
@@ -54,13 +44,14 @@ class _MyAppState extends State<MyApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightForWidth(width),
           darkTheme: AppTheme.darkForWidth(width),
-          themeMode: _themeMode,
-          home: widget.configured
-              ? ThemePreviewScreen(
-                  isDark: _themeMode == ThemeMode.dark,
-                  onToggleTheme: _toggleTheme,
-                )
-              : const ConfigErrorScreen(),
+          themeMode: themeMode,
+          routerConfig: router,
+          builder: (context, child) {
+            if (!configured) {
+              return const ConfigErrorScreen();
+            }
+            return child ?? const SizedBox.shrink();
+          },
         );
       },
     );

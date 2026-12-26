@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:app_definitiva/core/theme/app_theme.dart';
+import 'package:app_definitiva/core/theme/theme_mode_provider.dart';
 import 'package:app_definitiva/core/theme/theme_preview_screen.dart';
+import 'package:app_definitiva/core/widgets/state_views.dart';
+import 'package:app_definitiva/l10n/app_localizations.dart';
 import 'package:app_definitiva/main.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +47,19 @@ void _expectContrast(
 bool _hasTabularFigures(TextStyle? style) {
   return style?.fontFeatures?.any((feature) => feature.feature == 'tnum') ??
       false;
+}
+
+Widget _withLocalizations(Widget home, {ThemeData? theme}) {
+  return MaterialApp(
+    locale: const Locale('es'),
+    theme: theme ?? AppTheme.light,
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: home,
+  );
 }
 
 void main() {
@@ -357,32 +374,38 @@ void main() {
         tester.binding.platformDispatcher.clearPlatformBrightnessTestValue,
       );
 
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidget(ProviderScope(child: const MyApp()));
+      await tester.pump();
 
       expect(tester.takeException(), isNull);
       final context = tester.element(find.byType(ThemePreviewScreen));
       expect(Theme.of(context).brightness, Brightness.light);
-      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(FilledButton), findsNWidgets(2));
       expect(find.byType(OutlinedButton), findsOneWidget);
       expect(find.byType(TextButton), findsOneWidget);
       expect(find.byType(IconButton), findsOneWidget);
     });
 
     testWidgets('el botón alterna entre claro y oscuro', (tester) async {
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidget(ProviderScope(child: const MyApp()));
+      await tester.pump();
 
       final context = tester.element(find.byType(ThemePreviewScreen));
+      final container = ProviderScope.containerOf(context, listen: false);
+      expect(container.read(themeModeProvider), ThemeMode.light);
       expect(Theme.of(context).brightness, Brightness.light);
 
       await tester.tap(find.byType(IconButton));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
+      expect(container.read(themeModeProvider), ThemeMode.dark);
       expect(Theme.of(context).brightness, Brightness.dark);
 
       await tester.tap(find.byType(IconButton));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(container.read(themeModeProvider), ThemeMode.light);
       expect(Theme.of(context).brightness, Brightness.light);
     });
 
@@ -392,15 +415,16 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidget(ProviderScope(child: const MyApp()));
+      await tester.pump();
       final context = tester.element(find.byType(ThemePreviewScreen));
       expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 24);
       expect(find.textContaining('precio'), findsWidgets);
       expect(find.textContaining('tienda · portada'), findsOneWidget);
 
       await tester.binding.setSurfaceSize(const Size(900, 900));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       final webContext = tester.element(find.byType(ThemePreviewScreen));
       expect(Theme.of(webContext).textTheme.headlineSmall?.fontSize, 26);
       expect(find.textContaining('monto'), findsWidgets);
@@ -409,32 +433,94 @@ void main() {
 
     testWidgets('se dibuja en modo claro sin excepciones', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        _withLocalizations(
+          ThemePreviewScreen(isDark: false, onToggleTheme: () {}),
           theme: AppTheme.light,
-          home: ThemePreviewScreen(isDark: false, onToggleTheme: () {}),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(FilledButton), findsNWidgets(2));
       expect(find.byType(OutlinedButton), findsOneWidget);
       expect(find.byType(TextButton), findsOneWidget);
     });
 
     testWidgets('se dibuja en modo oscuro sin excepciones', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        _withLocalizations(
+          ThemePreviewScreen(isDark: true, onToggleTheme: () {}),
           theme: AppTheme.dark,
-          home: ThemePreviewScreen(isDark: true, onToggleTheme: () {}),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(FilledButton), findsNWidgets(2));
       expect(find.byType(OutlinedButton), findsOneWidget);
       expect(find.byType(TextButton), findsOneWidget);
+    });
+  });
+
+  group('estados comunes', () {
+    testWidgets('LoadingView se muestra con pump', (tester) async {
+      await tester.pumpWidget(
+        _withLocalizations(const Scaffold(body: LoadingView())),
+      );
+      await tester.pump();
+
+      expect(find.byType(LoadingView), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Cargando...'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('EmptyView muestra icono, título, mensaje y acción',
+        (tester) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        _withLocalizations(
+          Scaffold(
+            body: EmptyView(
+              icon: Icons.inventory_2_outlined,
+              title: 'Sin productos',
+              message: 'Agrega uno para verlo aquí.',
+              action: FilledButton(
+                onPressed: () => tapped = true,
+                child: const Text('Agregar'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
+      expect(find.text('Sin productos'), findsOneWidget);
+      expect(find.text('Agrega uno para verlo aquí.'), findsOneWidget);
+      await tester.tap(find.text('Agregar'));
+      await tester.pump();
+      expect(tapped, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ErrorView muestra mensaje y reintenta', (tester) async {
+      var retries = 0;
+      await tester.pumpWidget(
+        _withLocalizations(
+          Scaffold(
+            body: ErrorView(onRetry: () => retries++),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.text('Algo salió mal. Inténtalo de nuevo.'), findsOneWidget);
+      await tester.tap(find.text('Reintentar'));
+      await tester.pump();
+      expect(retries, 1);
+      expect(tester.takeException(), isNull);
     });
   });
 }

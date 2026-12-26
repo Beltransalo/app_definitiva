@@ -39,4 +39,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get configErrorMessage =>
       'SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are missing. Run the app with --dart-define-from-file=.env.';
+
+  @override
+  String get commonError => 'Something went wrong. Please try again.';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundMessage =>
+      'The address you requested does not exist or was moved.';
+
+  @override
+  String get notFoundGoHome => 'Back to home';
+
+  @override
+  String get statesSectionTitle => 'Common states';
+
+  @override
+  String get stateEmptyTitle => 'No products';
+
+  @override
+  String get stateEmptyMessage =>
+      'When you add products, they will appear here.';
 }

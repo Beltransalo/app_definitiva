@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../widgets/state_views.dart';
 import 'app_theme.dart';
 
 /// Muestra temporal del tema. Los textos fijos se localizarán en el paso 3.
@@ -20,6 +22,7 @@ class ThemePreviewScreen extends StatelessWidget {
     final status = theme.extension<AppStatusColors>()!;
     final styles = theme.extension<AppTextStyles>()!;
     final textTheme = theme.textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -262,6 +265,18 @@ class ThemePreviewScreen extends StatelessWidget {
                 onPressed: () {},
                 child: const Text('Enlace o botón de texto'),
               ),
+              const SizedBox(height: 24),
+              Text(l10n.statesSectionTitle, style: textTheme.titleLarge),
+              const SizedBox(height: 12),
+              const LoadingView(),
+              const SizedBox(height: 16),
+              EmptyView(
+                icon: Icons.inventory_2_outlined,
+                title: l10n.stateEmptyTitle,
+                message: l10n.stateEmptyMessage,
+              ),
+              const SizedBox(height: 16),
+              ErrorView(onRetry: () {}),
             ],
           ),
         ),

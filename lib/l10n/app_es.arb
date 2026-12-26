@@ -9,5 +9,12 @@
   "commonSearch": "Buscar",
   "commonLoading": "Cargando...",
   "configErrorTitle": "Configuración incompleta",
-  "configErrorMessage": "Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY. Ejecuta la app con --dart-define-from-file=.env."
+  "configErrorMessage": "Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY. Ejecuta la app con --dart-define-from-file=.env.",
+  "commonError": "Algo salió mal. Inténtalo de nuevo.",
+  "notFoundTitle": "Página no encontrada",
+  "notFoundMessage": "La dirección que buscaste no existe o fue movida.",
+  "notFoundGoHome": "Volver al inicio",
+  "statesSectionTitle": "Estados comunes",
+  "stateEmptyTitle": "Sin productos",
+  "stateEmptyMessage": "Cuando agregues productos aparecerán aquí."
 }
