@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:app_definitiva/core/router/app_router.dart';
 import 'package:app_definitiva/core/theme/app_theme.dart';
 import 'package:app_definitiva/core/theme/theme_mode_provider.dart';
 import 'package:app_definitiva/core/theme/theme_preview_screen.dart';
@@ -386,6 +387,13 @@ void main() {
         ),
       );
       await tester.pump();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MyApp)),
+        listen: false,
+      );
+      container.read(routerProvider).go('/tema');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(tester.takeException(), isNull);
       final context = tester.element(find.byType(ThemePreviewScreen));
@@ -406,9 +414,15 @@ void main() {
         ),
       );
       await tester.pump();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MyApp)),
+        listen: false,
+      );
+      container.read(routerProvider).go('/tema');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       final context = tester.element(find.byType(ThemePreviewScreen));
-      final container = ProviderScope.containerOf(context, listen: false);
       expect(container.read(themeModeProvider), ThemeMode.light);
       expect(Theme.of(context).brightness, Brightness.light);
 
@@ -443,6 +457,13 @@ void main() {
         ),
       );
       await tester.pump();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MyApp)),
+        listen: false,
+      );
+      container.read(routerProvider).go('/tema');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       final context = tester.element(find.byType(ThemePreviewScreen));
       expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 24);
       expect(find.textContaining('precio'), findsWidgets);

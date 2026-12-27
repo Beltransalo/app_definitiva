@@ -153,4 +153,103 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authErrorNoConnection =>
       'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+
+  @override
+  String get companyCreateTitle => 'Crea tu empresa';
+
+  @override
+  String get companyNameLabel => 'Nombre de la empresa';
+
+  @override
+  String get companyOwnerNameLabel => 'Tu nombre';
+
+  @override
+  String get companyCountryLabel => 'País';
+
+  @override
+  String get companyCreateButton => 'Crear empresa';
+
+  @override
+  String get companyAlreadyUsingApp =>
+      'Si tu empresa ya usa la app, no crees otra: pide a tu administrador que registre este correo.';
+
+  @override
+  String get companyNameRequired => 'Ingresa el nombre de la empresa.';
+
+  @override
+  String get companyNameTooLong =>
+      'El nombre de la empresa debe tener máximo 120 caracteres.';
+
+  @override
+  String get companyOwnerNameRequired => 'Ingresa tu nombre.';
+
+  @override
+  String get companyOwnerNameTooLong =>
+      'Tu nombre debe tener máximo 120 caracteres.';
+
+  @override
+  String get companyMemberLabel => 'Nombre';
+
+  @override
+  String get companyRoleLabel => 'Rol';
+
+  @override
+  String get companyRoleOwner => 'Propietario';
+
+  @override
+  String get companyRoleAdmin => 'Administrador';
+
+  @override
+  String get companyRoleSeller => 'Vendedor';
+
+  @override
+  String get companyRoleWarehouse => 'Almacenero';
+
+  @override
+  String get companyRoleAccountant => 'Contador';
+
+  @override
+  String get companyLocationLabel => 'Ubicación';
+
+  @override
+  String get companyLocationTypeLabel => 'Tipo de ubicación';
+
+  @override
+  String get companyLocationStore => 'Tienda';
+
+  @override
+  String get companyLocationWarehouse => 'Almacén';
+
+  @override
+  String get companyCurrencyLabel => 'Moneda';
+
+  @override
+  String get companyThemeDarkTooltip => 'Cambiar a modo oscuro';
+
+  @override
+  String get companyThemeLightTooltip => 'Cambiar a modo claro';
+
+  @override
+  String get companyCountryBO => 'Bolivia';
+
+  @override
+  String get companyCountryPE => 'Perú';
+
+  @override
+  String get companyCountryCL => 'Chile';
+
+  @override
+  String get companyCountryAR => 'Argentina';
+
+  @override
+  String get companyCountryCO => 'Colombia';
+
+  @override
+  String get companyCountryEC => 'Ecuador';
+
+  @override
+  String get companyCountryPY => 'Paraguay';
+
+  @override
+  String get companyCountryUY => 'Uruguay';
 }

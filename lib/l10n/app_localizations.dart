@@ -367,6 +367,198 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Revisa tu internet e inténtalo de nuevo.'**
   String get authErrorNoConnection;
+
+  /// No description provided for @companyCreateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu empresa'**
+  String get companyCreateTitle;
+
+  /// No description provided for @companyNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la empresa'**
+  String get companyNameLabel;
+
+  /// No description provided for @companyOwnerNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre'**
+  String get companyOwnerNameLabel;
+
+  /// No description provided for @companyCountryLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'País'**
+  String get companyCountryLabel;
+
+  /// No description provided for @companyCreateButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear empresa'**
+  String get companyCreateButton;
+
+  /// No description provided for @companyAlreadyUsingApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Si tu empresa ya usa la app, no crees otra: pide a tu administrador que registre este correo.'**
+  String get companyAlreadyUsingApp;
+
+  /// No description provided for @companyNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre de la empresa.'**
+  String get companyNameRequired;
+
+  /// No description provided for @companyNameTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre de la empresa debe tener máximo 120 caracteres.'**
+  String get companyNameTooLong;
+
+  /// No description provided for @companyOwnerNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu nombre.'**
+  String get companyOwnerNameRequired;
+
+  /// No description provided for @companyOwnerNameTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre debe tener máximo 120 caracteres.'**
+  String get companyOwnerNameTooLong;
+
+  /// No description provided for @companyMemberLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get companyMemberLabel;
+
+  /// No description provided for @companyRoleLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol'**
+  String get companyRoleLabel;
+
+  /// No description provided for @companyRoleOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Propietario'**
+  String get companyRoleOwner;
+
+  /// No description provided for @companyRoleAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrador'**
+  String get companyRoleAdmin;
+
+  /// No description provided for @companyRoleSeller.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendedor'**
+  String get companyRoleSeller;
+
+  /// No description provided for @companyRoleWarehouse.
+  ///
+  /// In es, this message translates to:
+  /// **'Almacenero'**
+  String get companyRoleWarehouse;
+
+  /// No description provided for @companyRoleAccountant.
+  ///
+  /// In es, this message translates to:
+  /// **'Contador'**
+  String get companyRoleAccountant;
+
+  /// No description provided for @companyLocationLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get companyLocationLabel;
+
+  /// No description provided for @companyLocationTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de ubicación'**
+  String get companyLocationTypeLabel;
+
+  /// No description provided for @companyLocationStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda'**
+  String get companyLocationStore;
+
+  /// No description provided for @companyLocationWarehouse.
+  ///
+  /// In es, this message translates to:
+  /// **'Almacén'**
+  String get companyLocationWarehouse;
+
+  /// No description provided for @companyCurrencyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get companyCurrencyLabel;
+
+  /// No description provided for @companyThemeDarkTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar a modo oscuro'**
+  String get companyThemeDarkTooltip;
+
+  /// No description provided for @companyThemeLightTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar a modo claro'**
+  String get companyThemeLightTooltip;
+
+  /// No description provided for @companyCountryBO.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolivia'**
+  String get companyCountryBO;
+
+  /// No description provided for @companyCountryPE.
+  ///
+  /// In es, this message translates to:
+  /// **'Perú'**
+  String get companyCountryPE;
+
+  /// No description provided for @companyCountryCL.
+  ///
+  /// In es, this message translates to:
+  /// **'Chile'**
+  String get companyCountryCL;
+
+  /// No description provided for @companyCountryAR.
+  ///
+  /// In es, this message translates to:
+  /// **'Argentina'**
+  String get companyCountryAR;
+
+  /// No description provided for @companyCountryCO.
+  ///
+  /// In es, this message translates to:
+  /// **'Colombia'**
+  String get companyCountryCO;
+
+  /// No description provided for @companyCountryEC.
+  ///
+  /// In es, this message translates to:
+  /// **'Ecuador'**
+  String get companyCountryEC;
+
+  /// No description provided for @companyCountryPY.
+  ///
+  /// In es, this message translates to:
+  /// **'Paraguay'**
+  String get companyCountryPY;
+
+  /// No description provided for @companyCountryUY.
+  ///
+  /// In es, this message translates to:
+  /// **'Uruguay'**
+  String get companyCountryUY;
 }
 
 class _AppLocalizationsDelegate

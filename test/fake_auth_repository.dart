@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:app_definitiva/features/auth/data/auth_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this._signedIn = false});
+  FakeAuthRepository({this._signedIn = false, this.displayName});
 
   bool _signedIn;
+
+  @override
+  String? displayName;
   final StreamController<void> _changes =
       StreamController<void>.broadcast(sync: true);
 

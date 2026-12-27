@@ -9,6 +9,7 @@ import '../../../core/supabase/supabase_provider.dart';
 
 abstract class AuthRepository {
   bool get isSignedIn;
+  String? get displayName;
   Stream<void> get changes;
   Future<void> signIn(String email, String password);
   Future<void> signUp(String email, String password);
@@ -24,6 +25,12 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   bool get isSignedIn => _client.auth.currentSession != null;
+
+  @override
+  String? get displayName {
+    final value = _client.auth.currentUser?.userMetadata?['full_name'];
+    return value is String ? value : null;
+  }
 
   @override
   Stream<void> get changes =>
@@ -63,6 +70,9 @@ class UnconfiguredAuthRepository implements AuthRepository {
 
   @override
   bool get isSignedIn => false;
+
+  @override
+  String? get displayName => null;
 
   @override
   Stream<void> get changes => Stream<void>.empty();

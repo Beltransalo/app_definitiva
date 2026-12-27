@@ -6,6 +6,7 @@ import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/presentation/check_email_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
+import '../../features/company/presentation/company_gate.dart';
 import '../theme/theme_mode_provider.dart';
 import '../theme/theme_preview_screen.dart';
 import 'not_found_screen.dart';
@@ -31,6 +32,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/',
+        builder: (context, state) => const CompanyGate(),
+      ),
+      GoRoute(
+        path: '/tema',
         builder: (context, state) => const _HomeRoute(),
       ),
       GoRoute(

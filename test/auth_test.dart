@@ -1,5 +1,6 @@
-import 'package:app_definitiva/core/theme/theme_preview_screen.dart';
 import 'package:app_definitiva/features/auth/data/auth_repository.dart';
+import 'package:app_definitiva/features/company/data/company_repository.dart';
+import 'package:app_definitiva/features/company/presentation/home_screen.dart';
 import 'package:app_definitiva/features/auth/presentation/check_email_screen.dart';
 import 'package:app_definitiva/features/auth/presentation/sign_in_screen.dart';
 import 'package:app_definitiva/features/auth/presentation/sign_up_screen.dart';
@@ -11,11 +12,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_company_repository.dart';
+
+const _membership = Membership(
+  companyName: 'Empresa de prueba',
+  countryCode: 'BO',
+  currency: 'BOB',
+  memberName: 'Persona de prueba',
+  role: 'propietario',
+  locationName: 'Almacén principal',
+  locationType: 'almacen',
+);
 
 Widget _app(FakeAuthRepository fake, {bool? googleSignInAvailable}) {
   return ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(fake),
+      companyRepositoryProvider.overrideWithValue(
+        FakeCompanyRepository(membership: _membership),
+      ),
       if (googleSignInAvailable != null)
         googleSignInAvailableProvider.overrideWithValue(googleSignInAvailable),
     ],
@@ -163,14 +178,14 @@ void main() {
 
     await tester.pumpWidget(_app(fake));
     await _pumpRoute(tester);
-    expect(find.byType(ThemePreviewScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.logout_outlined));
     await _pumpRoute(tester);
 
     expect(fake.calls, contains('signOut'));
     expect(find.byType(SignInScreen), findsOneWidget);
-    expect(find.byType(ThemePreviewScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
