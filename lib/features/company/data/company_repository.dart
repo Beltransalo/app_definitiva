@@ -1,10 +1,13 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/env.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/supabase/supabase_provider.dart';
+import 'cached_company_repository.dart';
 
 class Membership {
   const Membership({
@@ -136,7 +139,16 @@ final companyRepositoryProvider = Provider<CompanyRepository>((ref) {
   if (!Env.isConfigured) {
     return const UnconfiguredCompanyRepository();
   }
-  return SupabaseCompanyRepository(ref.watch(supabaseClientProvider));
+  final client = ref.watch(supabaseClientProvider);
+  final remote = SupabaseCompanyRepository(client);
+  if (kIsWeb) {
+    return remote;
+  }
+  return CachedCompanyRepository(
+    remote,
+    ref.watch(appDatabaseProvider),
+    () => client.auth.currentUser?.id,
+  );
 });
 
 final membershipProvider =
