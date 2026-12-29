@@ -12,7 +12,7 @@ Hoy no existe código ni base de datos: el diseño de la etapa 1 se afinó en co
 
 Construir la etapa 1 de un SaaS multiempresa de punto de venta e inventario: catálogo único por empresa, varias ubicaciones de stock, stock que solo cambia mediante movimientos registrados, lotes opcionales con vencimiento, precios por volumen en micro-bolivianos, conteo físico por ubicación, motivos configurables, roles y permisos aplicados en la base de datos con RLS, y pantallas de Inventario, Almacén, producto y conteo adaptadas a computadora y celular.
 
-La etapa deja preparado el esquema para operar sin conexión más adelante (UUID generados en el cliente, claves de idempotencia y sin sobrescritura silenciosa), pero el modo offline no se implementa ahora. La venta, la impresión de etiquetas, las alertas de vencimiento, el selector de empresa y las etapas de ERP/CRM quedan fuera de alcance.
+La app funciona con y sin internet desde la primera versión, primero en celular (ver «Modo sin conexión»). La venta, la impresión de etiquetas, las alertas de vencimiento, el selector de empresa y las etapas de ERP/CRM quedan fuera de alcance.
 
 ## Historias de usuario
 
@@ -108,7 +108,7 @@ La etapa deja preparado el esquema para operar sin conexión más adelante (UUID
 73. Como usuario, quiero que las pantallas críticas funcionen en computadora y celular, con tabla de solo lectura en pantallas anchas y tarjetas en el celular, tocando una fila para abrir la ficha.
 74. Como usuario, quiero ver estados claros de carga, vacío, error y deshabilitado, y confirmaciones críticas mediante diálogos, siguiendo el documento de diseño.
 75. Como administrador, quiero gestionar usuarios, roles, permisos "Ver costos" y "Vender", ubicaciones y ajustes de empresa sin exponer secretos ni usar `service_role` en la app; los secretos viven en `.env` no versionado con `.env.example`.
-76. Como usuario, quiero que la base y los movimientos queden preparados para offline (UUID de cliente, idempotencia y sin sobrescritura silenciosa), aunque el modo sin conexión no se implemente en esta etapa.
+76. Como usuario, quiero que la base y los movimientos funcionen sin conexión (base local en el celular, UUID de cliente, idempotencia y sin sobrescritura silenciosa), y se sincronicen al volver internet.
 
 ## Decisiones de implementación
 
@@ -144,7 +144,7 @@ La etapa deja preparado el esquema para operar sin conexión más adelante (UUID
 - **Transferencia**: cabecera atómica con una línea por producto-lote; conserva el lote; se aplica completa o no se aplica; su anulación revierte todas las líneas o ninguna (también cuando incluye vencidos); en productos que controlan vencimiento se eligen los lotes sugiriendo el que vence antes y respetando las reglas de vencidos.
 - **Motivo**: por empresa y tipo; motivo obligatorio en todo movimiento; "Otro" siempre disponible y exige texto libre; desactivar un motivo registra usuario y fecha y el historial lo sigue mostrando; los motivos base se muestran en español e inglés y los propios en el idioma en que se escribieron. Listas base: entrada (compra, stock inicial, devolución de cliente, Otro); salida (dañado, vencido, consumo interno, devolución a proveedor, Otro); transferencia (reposición de tienda, devolución a almacén, reorganización, Otro); ajuste (corrección de error, pérdida o robo, Otro); anulación (error de registro, registro duplicado, venta cancelada, Otro). Los motivos de sistema no son elegibles: Venta, Conteo físico, Asignación de vencimiento y Consolidación de vencimiento.
 - **Conteo físico**: sesión por ubicación, una abierta a la vez, reanudable y cancelable sin ajustes nuevos; lo ya ajustado en una confirmación parcial se conserva y el administrador puede anularlo; líneas por producto y lote cuando corresponda, con el stock que había al momento de contar y la cantidad contada; el ajuste es "contado − stock del momento del conteo" aplicado al stock actual; conflicto que dejaría stock negativo bloquea solo ese producto, muestra el conflicto, permite recontarlo y confirma el resto; requiere al menos un producto contado para confirmar; ofrece acceso directo a crear producto con stock 0 y la cantidad contada como ajuste; no crea productos implícitamente.
-- **Preparación offline**: UUID de cliente, claves de idempotencia y ausencia de sobrescritura silenciosa; el modo offline no se implementa.
+- **Modo sin conexión**: primero en celular, con base local SQLite; la web después. Sin internet se puede buscar precios y stock y ver el catálogo (datos de la última sincronización) y, cuando exista el punto de venta, vender y abrir o cerrar caja. Crear o editar productos, usuarios, transferencias y conteo requiere internet. El primer ingreso requiere internet. Las reglas de negocio siguen en Supabase. Si dos equipos venden sin conexión la última unidad, la venta se guarda y el descuento de stock queda por revisar; el stock nunca queda negativo. Se usan UUID de cliente y claves de idempotencia, sin sobrescritura silenciosa.
 
 ### Bloque A: organización base (migración aplicada)
 
@@ -278,7 +278,6 @@ Migraciones `20261223220000` a `20261223260000`.
 
 ## Fuera de alcance
 
-- Modo sin conexión y sincronización offline; solo se prepara el esquema con UUID de cliente, idempotencia y sin sobrescritura silenciosa.
 - Pantalla de venta/POS, cobro y uso real de los niveles de precio y botones de venta rápida en ventas; solo se definen y guardan, y se define el permiso "Vender". Las ventas futuras deben guardar el precio cobrado.
 - Impresión de etiquetas; solo se genera y muestra el código de barras.
 - Alertas de vencimiento (no existen en esta etapa).
