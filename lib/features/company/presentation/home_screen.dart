@@ -5,6 +5,7 @@ import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../catalog/data/catalog_sync.dart';
 import '../data/company_repository.dart';
 import 'bottom_nav_bar.dart';
 import 'side_menu.dart';
@@ -82,6 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (membership == null) {
       return const SizedBox.shrink();
     }
+    ref.watch(catalogSyncProvider);
     final l10n = AppLocalizations.of(context);
     final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
     final currentTab = HomeTab.values[_tabIndex];

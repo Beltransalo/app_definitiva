@@ -4,6 +4,118 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'app_database.g.dart';
 
+class CatalogLocation {
+  const CatalogLocation({
+    required this.id,
+    required this.nombre,
+    required this.tipo,
+    required this.activa,
+  });
+
+  final String id;
+  final String nombre;
+  final String tipo;
+  final bool activa;
+}
+
+class CatalogCategory {
+  const CatalogCategory({
+    required this.id,
+    required this.categoriaPadreId,
+    required this.nombre,
+    required this.activa,
+  });
+
+  final String id;
+  final String? categoriaPadreId;
+  final String nombre;
+  final bool activa;
+}
+
+class CatalogProduct {
+  const CatalogProduct({
+    required this.id,
+    required this.nombre,
+    this.sku,
+    this.codigoBarras,
+    this.categoriaId,
+    this.subcategoriaId,
+    this.unidadMedida,
+    this.marca,
+    this.stockMinimo = 0,
+    this.fotoRuta,
+    this.activo = true,
+    this.busqueda,
+  });
+
+  final String id;
+  final String nombre;
+  final String? sku;
+  final String? codigoBarras;
+  final String? categoriaId;
+  final String? subcategoriaId;
+  final String? unidadMedida;
+  final String? marca;
+  final int stockMinimo;
+  final String? fotoRuta;
+  final bool activo;
+  final String? busqueda;
+}
+
+class CatalogPrice {
+  const CatalogPrice({
+    required this.id,
+    required this.productoId,
+    required this.desde,
+    required this.precioMicros,
+  });
+
+  final String id;
+  final String productoId;
+  final int desde;
+  final int precioMicros;
+}
+
+class CatalogStock {
+  const CatalogStock({
+    required this.productoId,
+    required this.ubicacionId,
+    required this.cantidad,
+  });
+
+  final String productoId;
+  final String ubicacionId;
+  final int cantidad;
+}
+
+class CatalogData {
+  const CatalogData({
+    this.ubicaciones = const [],
+    this.categorias = const [],
+    this.productos = const [],
+    this.precios = const [],
+    this.stock = const [],
+  });
+
+  final List<CatalogLocation> ubicaciones;
+  final List<CatalogCategory> categorias;
+  final List<CatalogProduct> productos;
+  final List<CatalogPrice> precios;
+  final List<CatalogStock> stock;
+}
+
+class ProductSearchResult {
+  const ProductSearchResult({
+    required this.product,
+    required this.prices,
+    required this.stock,
+  });
+
+  final CatalogProduct product;
+  final List<CatalogPrice> prices;
+  final List<CatalogStock> stock;
+}
+
 class CachedMemberships extends Table {
   TextColumn get userId => text()();
   TextColumn get companyName => text()();
@@ -19,13 +131,109 @@ class CachedMemberships extends Table {
   Set<Column> get primaryKey => {userId};
 }
 
-@DriftDatabase(tables: [CachedMemberships])
+@DataClassName('LocalUbicacion')
+class Ubicaciones extends Table {
+  TextColumn get id => text()();
+  TextColumn get nombre => text()();
+  TextColumn get tipo => text()();
+  BoolColumn get activa => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalCategoria')
+class Categorias extends Table {
+  TextColumn get id => text()();
+  TextColumn get categoriaPadreId => text().nullable()();
+  TextColumn get nombre => text()();
+  BoolColumn get activa => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalProducto')
+class Productos extends Table {
+  TextColumn get id => text()();
+  TextColumn get nombre => text()();
+  TextColumn get sku => text().nullable()();
+  TextColumn get codigoBarras => text().nullable()();
+  TextColumn get categoriaId => text().nullable()();
+  TextColumn get subcategoriaId => text().nullable()();
+  TextColumn get unidadMedida => text().nullable()();
+  TextColumn get marca => text().nullable()();
+  IntColumn get stockMinimo => integer()();
+  TextColumn get fotoRuta => text().nullable()();
+  BoolColumn get activo => boolean()();
+  TextColumn get busqueda => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalProductoPrecio')
+class ProductoPrecios extends Table {
+  TextColumn get id => text()();
+  TextColumn get productoId => text()();
+  IntColumn get desde => integer()();
+  IntColumn get precioMicros => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalStock')
+class Stock extends Table {
+  TextColumn get productoId => text()();
+  TextColumn get ubicacionId => text()();
+  IntColumn get cantidad => integer()();
+
+  @override
+  Set<Column> get primaryKey => {productoId, ubicacionId};
+}
+
+@DataClassName('CatalogSyncInfoRow')
+class CatalogSyncInfo extends Table {
+  TextColumn get userId => text()();
+  DateTimeColumn get syncedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
+@DriftDatabase(
+  tables: [
+    CachedMemberships,
+    Ubicaciones,
+    Categorias,
+    Productos,
+    ProductoPrecios,
+    Stock,
+    CatalogSyncInfo,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'app_definitiva'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(ubicaciones);
+            await m.createTable(categorias);
+            await m.createTable(productos);
+            await m.createTable(productoPrecios);
+            await m.createTable(stock);
+            await m.createTable(catalogSyncInfo);
+          }
+        },
+      );
 
   Future<void> saveMembership({
     required String userId,
@@ -64,6 +272,189 @@ class AppDatabase extends _$AppDatabase {
           ..where((table) => table.userId.equals(userId)))
         .go();
   }
+
+  Future<void> replaceCatalog(String userId, CatalogData data) async {
+    await transaction(() async {
+      await delete(productoPrecios).go();
+      await delete(stock).go();
+      await delete(productos).go();
+      await delete(categorias).go();
+      await delete(ubicaciones).go();
+      await delete(catalogSyncInfo).go();
+
+      await batch((batch) {
+        if (data.ubicaciones.isNotEmpty) {
+          batch.insertAll(ubicaciones, [
+            for (final item in data.ubicaciones)
+              UbicacionesCompanion(
+                id: Value(item.id),
+                nombre: Value(item.nombre),
+                tipo: Value(item.tipo),
+                activa: Value(item.activa),
+              ),
+          ]);
+        }
+        if (data.categorias.isNotEmpty) {
+          batch.insertAll(categorias, [
+            for (final item in data.categorias)
+              CategoriasCompanion(
+                id: Value(item.id),
+                categoriaPadreId: Value(item.categoriaPadreId),
+                nombre: Value(item.nombre),
+                activa: Value(item.activa),
+              ),
+          ]);
+        }
+        if (data.productos.isNotEmpty) {
+          batch.insertAll(productos, [
+            for (final item in data.productos)
+              ProductosCompanion(
+                id: Value(item.id),
+                nombre: Value(item.nombre),
+                sku: Value(item.sku),
+                codigoBarras: Value(item.codigoBarras),
+                categoriaId: Value(item.categoriaId),
+                subcategoriaId: Value(item.subcategoriaId),
+                unidadMedida: Value(item.unidadMedida),
+                marca: Value(item.marca),
+                stockMinimo: Value(item.stockMinimo),
+                fotoRuta: Value(item.fotoRuta),
+                activo: Value(item.activo),
+                busqueda: Value(item.busqueda),
+              ),
+          ]);
+        }
+        if (data.precios.isNotEmpty) {
+          batch.insertAll(productoPrecios, [
+            for (final item in data.precios)
+              ProductoPreciosCompanion(
+                id: Value(item.id),
+                productoId: Value(item.productoId),
+                desde: Value(item.desde),
+                precioMicros: Value(item.precioMicros),
+              ),
+          ]);
+        }
+        if (data.stock.isNotEmpty) {
+          batch.insertAll(stock, [
+            for (final item in data.stock)
+              StockCompanion(
+                productoId: Value(item.productoId),
+                ubicacionId: Value(item.ubicacionId),
+                cantidad: Value(item.cantidad),
+              ),
+          ]);
+        }
+      });
+
+      await into(catalogSyncInfo).insert(
+        CatalogSyncInfoCompanion(
+          userId: Value(userId),
+          syncedAt: Value(DateTime.now()),
+        ),
+      );
+    });
+  }
+
+  Future<List<ProductSearchResult>> searchProducts(
+    String userId,
+    String texto,
+  ) async {
+    final syncInfo = await (select(catalogSyncInfo)
+          ..where((table) => table.userId.equals(userId)))
+        .getSingleOrNull();
+    if (syncInfo == null) {
+      return const [];
+    }
+    final raw = texto.trim();
+    if (raw.isEmpty) {
+      return const [];
+    }
+    final normalized = normalizeSearchText(raw);
+    final rows = await (select(productos)
+          ..where(
+            (table) =>
+                table.busqueda.like('%$normalized%') |
+                table.codigoBarras.like('%$raw%'),
+          )
+          ..orderBy([
+            (table) => OrderingTerm(expression: table.nombre),
+          ]))
+        .get();
+    if (rows.isEmpty) {
+      return const [];
+    }
+    final ids = rows.map((row) => row.id).toList();
+    final priceRows = await (select(productoPrecios)
+          ..where((table) => table.productoId.isIn(ids))
+          ..orderBy([
+            (table) => OrderingTerm(expression: table.desde),
+          ]))
+        .get();
+    final stockRows = await (select(stock)
+          ..where((table) => table.productoId.isIn(ids))
+          ..orderBy([
+            (table) => OrderingTerm(expression: table.ubicacionId),
+          ]))
+        .get();
+
+    final pricesByProduct = <String, List<CatalogPrice>>{};
+    for (final row in priceRows) {
+      pricesByProduct.putIfAbsent(row.productoId, () => []).add(
+            CatalogPrice(
+              id: row.id,
+              productoId: row.productoId,
+              desde: row.desde,
+              precioMicros: row.precioMicros,
+            ),
+          );
+    }
+    final stockByProduct = <String, List<CatalogStock>>{};
+    for (final row in stockRows) {
+      stockByProduct.putIfAbsent(row.productoId, () => []).add(
+            CatalogStock(
+              productoId: row.productoId,
+              ubicacionId: row.ubicacionId,
+              cantidad: row.cantidad,
+            ),
+          );
+    }
+
+    return [
+      for (final row in rows)
+        ProductSearchResult(
+          product: CatalogProduct(
+            id: row.id,
+            nombre: row.nombre,
+            sku: row.sku,
+            codigoBarras: row.codigoBarras,
+            categoriaId: row.categoriaId,
+            subcategoriaId: row.subcategoriaId,
+            unidadMedida: row.unidadMedida,
+            marca: row.marca,
+            stockMinimo: row.stockMinimo,
+            fotoRuta: row.fotoRuta,
+            activo: row.activo,
+            busqueda: row.busqueda,
+          ),
+          prices: pricesByProduct[row.id] ?? const [],
+          stock: stockByProduct[row.id] ?? const [],
+        ),
+    ];
+  }
+}
+
+String normalizeSearchText(String value) {
+  const withAccents = 'áàäâãåéèëêíìïîóòöôõúùüûñç';
+  const withoutAccents = 'aaaaaaeeeeiiiiooooouuuunc';
+  final input = value.toLowerCase();
+  final buffer = StringBuffer();
+  for (final rune in input.runes) {
+    final char = String.fromCharCode(rune);
+    final index = withAccents.indexOf(char);
+    buffer.write(index >= 0 ? withoutAccents[index] : char);
+  }
+  return buffer.toString();
 }
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
