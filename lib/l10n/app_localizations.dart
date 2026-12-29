@@ -559,6 +559,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Uruguay'**
   String get companyCountryUY;
+
+  /// No description provided for @navPos.
+  ///
+  /// In es, this message translates to:
+  /// **'POS'**
+  String get navPos;
+
+  /// No description provided for @navCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get navCatalog;
+
+  /// No description provided for @navInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get navInventory;
+
+  /// No description provided for @navShipping.
+  ///
+  /// In es, this message translates to:
+  /// **'Envíos'**
+  String get navShipping;
+
+  /// No description provided for @navPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get navPurchases;
+
+  /// No description provided for @navComingSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente'**
+  String get navComingSoon;
+
+  /// No description provided for @navOpenMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir menú'**
+  String get navOpenMenu;
+
+  /// No description provided for @navSalesHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de ventas'**
+  String get navSalesHistory;
+
+  /// No description provided for @navWarehouse.
+  ///
+  /// In es, this message translates to:
+  /// **'Almacén'**
+  String get navWarehouse;
+
+  /// No description provided for @navMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos'**
+  String get navMovements;
+
+  /// No description provided for @navCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo'**
+  String get navCount;
+
+  /// No description provided for @navCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get navCategories;
+
+  /// No description provided for @navSuppliers.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedores'**
+  String get navSuppliers;
+
+  /// No description provided for @navCompany.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa'**
+  String get navCompany;
+
+  /// No description provided for @navUsers.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios'**
+  String get navUsers;
+
+  /// No description provided for @navLocations.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicaciones'**
+  String get navLocations;
+
+  /// No description provided for @navChangeTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar tema'**
+  String get navChangeTheme;
+
+  /// No description provided for @navSignOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get navSignOut;
 }
 
 class _AppLocalizationsDelegate

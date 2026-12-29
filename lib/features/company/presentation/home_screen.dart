@@ -2,145 +2,165 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme_mode_provider.dart';
+import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/company_repository.dart';
+import 'bottom_nav_bar.dart';
+import 'side_menu.dart';
 
-String _roleLabel(AppLocalizations l10n, String role) {
-  switch (role.toLowerCase()) {
-    case 'propietario':
-    case 'dueno':
-    case 'dueño':
-    case 'owner':
-      return l10n.companyRoleOwner;
-    case 'administrador':
-    case 'admin':
-    case 'gerente':
-      return l10n.companyRoleAdmin;
-    case 'vendedor':
-    case 'cajero':
-    case 'seller':
-    case 'cashier':
-      return l10n.companyRoleSeller;
-    case 'almacenero':
-    case 'bodeguero':
-    case 'inventario':
-    case 'warehouse':
-      return l10n.companyRoleWarehouse;
-    case 'contador':
-    case 'accountant':
-      return l10n.companyRoleAccountant;
-    default:
-      return role;
-  }
-}
-
-String _locationTypeLabel(AppLocalizations l10n, String type) {
-  final normalized = type.toLowerCase();
-  if (normalized.contains('tienda') || normalized == 'store') {
-    return l10n.companyLocationStore;
-  }
-  if (normalized.contains('almacen') ||
-      normalized.contains('almacén') ||
-      normalized == 'warehouse') {
-    return l10n.companyLocationWarehouse;
-  }
-  return type;
-}
-
-String _countryLabel(AppLocalizations l10n, String code) {
-  switch (code.toUpperCase()) {
-    case 'BO':
-      return l10n.companyCountryBO;
-    case 'PE':
-      return l10n.companyCountryPE;
-    case 'CL':
-      return l10n.companyCountryCL;
-    case 'AR':
-      return l10n.companyCountryAR;
-    case 'CO':
-      return l10n.companyCountryCO;
-    case 'EC':
-      return l10n.companyCountryEC;
-    case 'PY':
-      return l10n.companyCountryPY;
-    case 'UY':
-      return l10n.companyCountryUY;
-    default:
-      return code;
-  }
-}
-
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _menuController;
+  int _tabIndex = HomeTab.pos.index;
+  bool _menuOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _menuController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+    );
+    final membership = ref.read(membershipProvider).value;
+    if (membership != null &&
+        membership.role.toLowerCase() == 'almacenero') {
+      _tabIndex = HomeTab.inventory.index;
+    }
+  }
+
+  @override
+  void dispose() {
+    _menuController.dispose();
+    super.dispose();
+  }
+
+  void _openMenu() {
+    if (_menuOpen) return;
+    setState(() => _menuOpen = true);
+    _menuController.forward();
+  }
+
+  void _closeMenu() {
+    if (!_menuOpen) return;
+    setState(() => _menuOpen = false);
+    _menuController.reverse();
+  }
+
+  void _showComingSoon() {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.navComingSoon)),
+    );
+  }
+
+  void _onComingSoon() {
+    _closeMenu();
+    _showComingSoon();
+  }
+
+  void _onToggleTheme() {
+    _closeMenu();
+    ref.read(themeModeProvider.notifier).toggle();
+  }
+
+  void _onSignOut() {
+    _closeMenu();
+    ref.read(authRepositoryProvider).signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final membership = ref.watch(membershipProvider).value;
     if (membership == null) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
     final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
+    final currentTab = HomeTab.values[_tabIndex];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(membership.companyName),
-        actions: [
-          IconButton(
-            onPressed: () {
-              ref.read(themeModeProvider.notifier).toggle();
-            },
-            tooltip: isDark
-                ? l10n.companyThemeLightTooltip
-                : l10n.companyThemeDarkTooltip,
-            icon: Icon(
-              isDark
-                  ? Icons.wb_sunny_outlined
-                  : Icons.dark_mode_outlined,
-            ),
-          ),
-          IconButton(
-            onPressed: () {
-              ref.read(authRepositoryProvider).signOut();
-            },
-            tooltip: l10n.authSignOutTooltip,
-            icon: const Icon(Icons.logout_outlined),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ListTile(
-            title: Text(l10n.companyMemberLabel),
-            subtitle: Text(membership.memberName),
-          ),
-          ListTile(
-            title: Text(l10n.companyRoleLabel),
-            subtitle: Text(_roleLabel(l10n, membership.role)),
-          ),
-          ListTile(
-            title: Text(l10n.companyLocationLabel),
-            subtitle: Text(membership.locationName),
-          ),
-          ListTile(
-            title: Text(l10n.companyLocationTypeLabel),
-            subtitle: Text(
-              _locationTypeLabel(l10n, membership.locationType),
-            ),
-          ),
-          ListTile(
-            title: Text(l10n.companyCountryLabel),
-            subtitle: Text(
-              _countryLabel(l10n, membership.countryCode),
-            ),
-          ),
-          ListTile(
-            title: Text(l10n.companyCurrencyLabel),
-            subtitle: Text(membership.currency),
-          ),
-        ],
+    return PopScope(
+      canPop: !_menuOpen,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _menuOpen) {
+          _closeMenu();
+        }
+      },
+      child: AnimatedBuilder(
+        animation: _menuController,
+        builder: (context, child) {
+          final size = MediaQuery.sizeOf(context);
+          final menuWidth =
+              size.width * 0.82 < 320 ? size.width * 0.82 : 320.0;
+          final offset = menuWidth * _menuController.value;
+
+          return Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.hardEdge,
+            children: [
+              if (_menuOpen)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: menuWidth,
+                  child: SideMenu(
+                    membership: membership,
+                    isDark: isDark,
+                    onComingSoon: _onComingSoon,
+                    onToggleTheme: _onToggleTheme,
+                    onSignOut: _onSignOut,
+                  ),
+                ),
+              Transform.translate(
+                offset: Offset(offset, 0),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _menuOpen ? _closeMenu : null,
+                  child: AbsorbPointer(
+                    absorbing: _menuOpen,
+                    child: Scaffold(
+                      appBar: AppBar(
+                        leading: IconButton(
+                          onPressed: _openMenu,
+                          tooltip: l10n.navOpenMenu,
+                          icon: const Icon(Icons.menu),
+                        ),
+                        title: Text(
+                          homeTabLabel(l10n, currentTab),
+                        ),
+                      ),
+                      body: IndexedStack(
+                        index: _tabIndex,
+                        children: [
+                          for (final tab in HomeTab.values)
+                            EmptyView(
+                              icon: homeTabIcon(tab),
+                              title: homeTabLabel(l10n, tab),
+                              message: l10n.navComingSoon,
+                            ),
+                        ],
+                      ),
+                      bottomNavigationBar: BottomNavBar(
+                        currentIndex: _tabIndex,
+                        onSelected: (index) {
+                          setState(() => _tabIndex = index);
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

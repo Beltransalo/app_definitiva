@@ -180,6 +180,8 @@ void main() {
     await _pumpRoute(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
 
+    await tester.tap(find.byIcon(Icons.menu));
+    await _pumpRoute(tester);
     await tester.tap(find.byIcon(Icons.logout_outlined));
     await _pumpRoute(tester);
 

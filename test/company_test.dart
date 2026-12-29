@@ -172,13 +172,15 @@ void main() {
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byType(CreateCompanyScreen), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await _pumpRoute(tester);
+
     expect(find.text('Empresa de prueba'), findsOneWidget);
     expect(find.text('Ana Pérez'), findsOneWidget);
     expect(find.text(l10n.companyRoleOwner), findsOneWidget);
     expect(find.text('Almacén principal'), findsOneWidget);
     expect(find.text(l10n.companyLocationWarehouse), findsOneWidget);
-    expect(find.text(l10n.companyCountryBO), findsOneWidget);
-    expect(find.text('BOB'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

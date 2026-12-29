@@ -252,4 +252,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get companyCountryUY => 'Uruguay';
+
+  @override
+  String get navPos => 'POS';
+
+  @override
+  String get navCatalog => 'Catálogo';
+
+  @override
+  String get navInventory => 'Inventario';
+
+  @override
+  String get navShipping => 'Envíos';
+
+  @override
+  String get navPurchases => 'Compras';
+
+  @override
+  String get navComingSoon => 'Próximamente';
+
+  @override
+  String get navOpenMenu => 'Abrir menú';
+
+  @override
+  String get navSalesHistory => 'Historial de ventas';
+
+  @override
+  String get navWarehouse => 'Almacén';
+
+  @override
+  String get navMovements => 'Movimientos';
+
+  @override
+  String get navCount => 'Conteo';
+
+  @override
+  String get navCategories => 'Categorías';
+
+  @override
+  String get navSuppliers => 'Proveedores';
+
+  @override
+  String get navCompany => 'Empresa';
+
+  @override
+  String get navUsers => 'Usuarios';
+
+  @override
+  String get navLocations => 'Ubicaciones';
+
+  @override
+  String get navChangeTheme => 'Cambiar tema';
+
+  @override
+  String get navSignOut => 'Cerrar sesión';
 }
