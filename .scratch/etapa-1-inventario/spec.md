@@ -47,7 +47,7 @@ La app funciona con y sin internet desde la primera versión, primero en celular
 ### Catálogo
 
 23. Como administrador o almacenero, quiero crear productos con nombre obligatorio y campos opcionales (una foto, descripción, SKU, código de barras, categoría y subcategoría, proveedor principal, posición, controla vencimiento, costo, niveles de precio, botones de venta rápida, stock mínimo, marca, notas y unidad de medida de la lista fija: unidad, caja, paquete, kg, litro o metro), para tener un catálogo completo; el costo y los niveles de precio solo los define o edita el administrador.
-24. Como administrador o almacenero, quiero que el SKU sea opcional y único por empresa, y que el código de barras sea opcional, único por empresa, de 8 a 14 dígitos, con generación de un EAN-13 válido que empieza en 20; el SKU y el código de barras de un producto desactivado quedan reservados, para identificar productos sin duplicados.
+24. Como administrador o almacenero, quiero que el SKU sea obligatorio al crear desde la app (con botón "Auto") y único por empresa, y que los códigos de barras sean opcionales (uno o varios), único por empresa, de 8 a 14 dígitos, con generación de un EAN-13 válido que empieza en 20; el SKU y el código de barras de un producto desactivado quedan reservados, para identificar productos sin duplicados.
 25. Como usuario, quiero que "Generar" código de barras solo cree y muestre el código; la impresión de etiquetas queda para después.
 26. Como administrador o almacenero, quiero manejar categorías con subcategorías de dos niveles, pudiendo crearlas y desactivarlas sin borrarlas; "Eliminar" en la interfaz significa desactivar en todo el catálogo. Un producto puede quedar en una categoría sin subcategoría; los nombres no se repiten en el mismo nivel y categoría principal ignorando mayúsculas y tildes; al desactivar una categoría se ocultan también sus subcategorías, pero los productos las conservan.
 27. Como administrador o almacenero, quiero crear y editar proveedores con nombre y celular obligatorios, NIT opcional sin validación ni unicidad, y persona de contacto, email, dirección, rubro y notas opcionales; los proveedores se desactivan, no se borran.
@@ -215,6 +215,21 @@ Migraciones `20261223220000` a `20261223260000`.
   - El conteo puede aumentar un lote vencido (la app avisará).
   - No se cuentan productos inactivos. Con líneas sin confirmar en una sesión abierta no se puede desactivar el producto ni cambiar si controla vencimiento. No se desactiva una ubicación con sesión abierta.
   - El administrador puede anular un ajuste de conteo.
+
+### Paso 10a: alta de producto según maquetas
+
+Manda sobre lo anterior en caso de diferencia. Base: `docs/maquetas/inventario/`. Migración `20261230000000_paso_10a_alta_producto.sql`; pruebas `supabase/tests/paso_10a.sql`.
+
+- Dos formularios, Tienda y Almacén, sobre el mismo catálogo. Stock, posición (un solo rack por producto y ubicación), stock mínimo, máximo, objetivo y punto de reposición son por ubicación (`producto_ubicacion_config`). Mínimo vigente: el de la ubicación, si no el del producto, si no el de la empresa. "Reserva" y "Comprometido" se muestran en 0.
+- SKU obligatorio en el alta. El primer código de barras es el principal (`productos.codigo_barras`); los demás van en `producto_codigos`; ninguno se repite en la empresa.
+- Variantes: cada una es un producto aparte (SKU, precio, costo y stock propios), agrupados por `grupo_variantes`.
+- Un solo precio por producto en toda la empresa. Los niveles "desde X" se aplican solos y pueden tener nombre. Costo y precios solo los define el administrador.
+- Lote y vencimiento: el código de lote solo se guarda si controla vencimiento (marcar Lote marca Vencimiento). Serie: solo se guarda el prefijo.
+- Moneda fija según país. El impuesto se guarda y todavía no calcula.
+- "Permitir venta sin stock": al vender, la venta se guarda y queda "por revisar"; el stock nunca baja de cero.
+- "Inactivo" al crear: solo administrador y sin stock inicial.
+- El alta es atómica e idempotente: `guardar_productos_nuevos` (nuevo) e `incorporar_producto` (existente). El stock entra como movimiento "Stock inicial".
+- El formulario permite crear categoría y subcategoría, elegir proveedor y definir botones de venta rápida.
 
 ### Reglas de negocio
 
