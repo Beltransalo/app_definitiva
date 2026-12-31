@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_provider.dart';
 import '../../company/data/company_repository.dart';
+import 'product_payload.dart';
 
 enum ProductErrorKind { duplicate, forbidden, offline, unknown }
 
@@ -226,7 +227,7 @@ class SupabaseProductRepository implements ProductRepository {
           'p_empresa_id': empresaId,
           'p_ubicacion_id': ubicacionId,
           'p_operacion_id': operacionId,
-          'p_productos': [product],
+          'p_productos': buildProductRows(product),
         },
       );
     } catch (error) {
