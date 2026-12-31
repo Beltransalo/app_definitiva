@@ -129,7 +129,7 @@ class InventoryCard extends ConsumerWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _ProductPhoto(fotoRuta: item.fotoRuta),
+                  ProductPhoto(fotoRuta: item.fotoRuta),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -295,8 +295,8 @@ class InventoryCard extends ConsumerWidget {
   }
 }
 
-class _ProductPhoto extends ConsumerWidget {
-  const _ProductPhoto({required this.fotoRuta});
+class ProductPhoto extends ConsumerWidget {
+  const ProductPhoto({super.key, required this.fotoRuta});
 
   final String? fotoRuta;
 

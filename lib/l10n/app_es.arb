@@ -376,5 +376,56 @@
   "inventoryTableCost": "Costo",
   "inventoryTableUnit": "Unidad",
   "inventoryTableWholesale": "Mayor",
-  "inventoryTableVolume": "Volumen"
+  "inventoryTableVolume": "Volumen",
+  "warehouseSubtitle": "{name} · {count, plural, =0 {0 ítems} =1 {1 ítem} other {{count} ítems}}",
+  "@warehouseSubtitle": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "warehouseStatSkus": "SKUs",
+  "@warehouseStatSkus": {
+    "description": "Warehouse stat card label for SKU count"
+  },
+  "warehouseStatStock": "Existencias",
+  "warehouseStatStockHint": "unidades",
+  "warehouseStatRestock": "Reponer",
+  "warehouseStatRestockHint": "Bajo o agotado",
+  "warehouseInvestedLabel": "Invertido (costo)",
+  "warehouseToolExport": "Exportar",
+  "warehouseAisleTitle": "Pasillo {letter}",
+  "@warehouseAisleTitle": {
+    "placeholders": {
+      "letter": { "type": "String" }
+    }
+  },
+  "warehouseNoAisle": "Sin pasillo",
+  "warehouseProductCount": "{count, plural, =0 {0 productos} =1 {1 producto} other {{count} productos}}",
+  "@warehouseProductCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "warehouseNewProduct": "Nuevo producto",
+  "warehouseCardMeta": "{sku} · Res: 0 uds",
+  "@warehouseCardMeta": {
+    "placeholders": {
+      "sku": { "type": "String" }
+    }
+  },
+  "warehouseCardCost": "Costo {cost}",
+  "@warehouseCardCost": {
+    "placeholders": {
+      "cost": { "type": "String" }
+    }
+  },
+  "warehouseStockPhysical": "Stock físico",
+  "warehouseStockMinimum": "{count} / mín. {minimum} uds",
+  "@warehouseStockMinimum": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "minimum": { "type": "int" }
+    }
+  }
 }

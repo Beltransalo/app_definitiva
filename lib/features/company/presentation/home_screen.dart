@@ -153,7 +153,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 onPressed: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute<void>(
-                                      builder: (_) => const WarehouseScreen(),
+                                      builder: (_) =>
+                                          WarehouseScreen(membership: membership),
                                     ),
                                   );
                                 },

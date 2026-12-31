@@ -1048,4 +1048,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryTableVolume => 'Volumen';
+
+  @override
+  String warehouseSubtitle(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ítems',
+      one: '1 ítem',
+      zero: '0 ítems',
+    );
+    return '$name · $_temp0';
+  }
+
+  @override
+  String get warehouseStatSkus => 'SKUs';
+
+  @override
+  String get warehouseStatStock => 'Existencias';
+
+  @override
+  String get warehouseStatStockHint => 'unidades';
+
+  @override
+  String get warehouseStatRestock => 'Reponer';
+
+  @override
+  String get warehouseStatRestockHint => 'Bajo o agotado';
+
+  @override
+  String get warehouseInvestedLabel => 'Invertido (costo)';
+
+  @override
+  String get warehouseToolExport => 'Exportar';
+
+  @override
+  String warehouseAisleTitle(String letter) {
+    return 'Pasillo $letter';
+  }
+
+  @override
+  String get warehouseNoAisle => 'Sin pasillo';
+
+  @override
+  String warehouseProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+      zero: '0 productos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warehouseNewProduct => 'Nuevo producto';
+
+  @override
+  String warehouseCardMeta(String sku) {
+    return '$sku · Res: 0 uds';
+  }
+
+  @override
+  String warehouseCardCost(String cost) {
+    return 'Costo $cost';
+  }
+
+  @override
+  String get warehouseStockPhysical => 'Stock físico';
+
+  @override
+  String warehouseStockMinimum(int count, int minimum) {
+    return '$count / mín. $minimum uds';
+  }
 }

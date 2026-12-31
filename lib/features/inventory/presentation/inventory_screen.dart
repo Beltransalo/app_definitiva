@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import '../../../core/theme/app_theme.dart';
+
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/catalog_sync.dart';
@@ -12,6 +12,7 @@ import '../data/inventory_list.dart';
 import 'barcode_scanner_sheet.dart';
 import 'inventory_card.dart';
 import 'inventory_table.dart';
+import 'inventory_widgets.dart';
 import 'new_product_screen.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
@@ -307,7 +308,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     return Row(
       children: [
         Expanded(
-          child: _StatCard(
+          child: StatCard(
             key: const Key('stat-all'),
             label: l10n.inventoryFilterAll,
             value: '$total',
@@ -321,7 +322,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _StatCard(
+          child: StatCard(
             key: const Key('stat-low'),
             label: l10n.inventoryFilterLowStock,
             value: '$lowCount',
@@ -335,7 +336,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _StatCard(
+          child: StatCard(
             key: const Key('stat-out'),
             label: l10n.inventoryFilterOutOfStock,
             value: '$outCount',
@@ -400,7 +401,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     return Row(
       children: [
         Expanded(
-          child: _QuickToolButton(
+          child: QuickToolButton(
             key: const Key('scanButton'),
             icon: Icons.qr_code_scanner,
             label: l10n.inventoryToolScan,
@@ -409,7 +410,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _QuickToolButton(
+          child: QuickToolButton(
             key: const Key('countButton'),
             icon: Icons.fact_check_outlined,
             label: l10n.inventoryToolCount,
@@ -418,7 +419,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _QuickToolButton(
+          child: QuickToolButton(
             key: const Key('transferButton'),
             icon: Icons.swap_horiz,
             label: l10n.inventoryToolTransfer,
@@ -427,7 +428,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _QuickToolButton(
+          child: QuickToolButton(
             key: const Key('historyButton'),
             icon: Icons.history,
             label: l10n.inventoryToolHistory,
@@ -473,14 +474,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _ViewModeButton(
+              ViewModeButton(
                 key: const Key('viewCardsButton'),
                 icon: Icons.grid_view,
                 tooltip: l10n.inventoryViewCards,
                 active: !_showTable,
                 onTap: () => setState(() => _showTable = false),
               ),
-              _ViewModeButton(
+              ViewModeButton(
                 key: const Key('viewTableButton'),
                 icon: Icons.table_chart_outlined,
                 tooltip: l10n.inventoryViewTable,
@@ -508,21 +509,21 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _FilterChipButton(
+          InventoryFilterChip(
             key: const Key('chip-all'),
             label: l10n.inventoryFilterAll,
             selected: allSelected,
             onTap: _selectAll,
           ),
           const SizedBox(width: 8),
-          _FilterChipButton(
+          InventoryFilterChip(
             key: const Key('chip-low'),
             label: l10n.inventoryFilterLowStock,
             selected: lowSelected,
             onTap: () => _selectStatus(InventoryStatus.bajo),
           ),
           const SizedBox(width: 8),
-          _FilterChipButton(
+          InventoryFilterChip(
             key: const Key('chip-out'),
             label: l10n.inventoryFilterOutOfStock,
             selected: outSelected,
@@ -530,7 +531,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           ),
           for (final category in inventory.categorias) ...[
             const SizedBox(width: 8),
-            _FilterChipButton(
+            InventoryFilterChip(
               key: ValueKey('chip-category-${category.id}'),
               label: category.nombre,
               selected: _categoryFilter == category.id,
@@ -538,245 +539,6 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.hint,
-    required this.selected,
-    required this.selectedBackground,
-    required this.selectedForeground,
-    required this.onTap,
-    this.valueAccent,
-    this.hintAccent,
-  });
-
-  final String label;
-  final String value;
-  final String hint;
-  final bool selected;
-  final Color selectedBackground;
-  final Color selectedForeground;
-  final VoidCallback onTap;
-  final Color? valueAccent;
-  final Color? hintAccent;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final background = selected ? selectedBackground : colors.surface;
-    final hintColor = selected
-        ? selectedForeground.withAlpha(0xCC)
-        : (hintAccent ?? colors.onSurfaceVariant);
-    final valueColor = selected
-        ? selectedForeground
-        : (valueAccent ?? colors.onSurface);
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: selected ? selectedBackground : colors.outlineVariant,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 84),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: selected
-                        ? selectedForeground.withAlpha(0xCC)
-                        : colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: AppTheme.tabularFigures.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: valueColor,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    color: hintColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickToolButton extends StatelessWidget {
-  const _QuickToolButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: colors.primary),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurface,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ViewModeButton extends StatelessWidget {
-  const _ViewModeButton({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.active,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: active ? colors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Icon(
-              icon,
-              size: 20,
-              color: active ? colors.primary : colors.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterChipButton extends StatelessWidget {
-  const _FilterChipButton({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final background = selected ? colors.primary : colors.surface;
-    final foreground = selected ? colors.onPrimary : colors.onSurfaceVariant;
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(999),
-        side: BorderSide(
-          color: selected ? colors.primary : colors.outlineVariant,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

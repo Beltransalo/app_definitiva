@@ -2053,6 +2053,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volumen'**
   String get inventoryTableVolume;
+
+  /// No description provided for @warehouseSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {count, plural, =0 {0 ítems} =1 {1 ítem} other {{count} ítems}}'**
+  String warehouseSubtitle(String name, int count);
+
+  /// Warehouse stat card label for SKU count
+  ///
+  /// In es, this message translates to:
+  /// **'SKUs'**
+  String get warehouseStatSkus;
+
+  /// No description provided for @warehouseStatStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Existencias'**
+  String get warehouseStatStock;
+
+  /// No description provided for @warehouseStatStockHint.
+  ///
+  /// In es, this message translates to:
+  /// **'unidades'**
+  String get warehouseStatStockHint;
+
+  /// No description provided for @warehouseStatRestock.
+  ///
+  /// In es, this message translates to:
+  /// **'Reponer'**
+  String get warehouseStatRestock;
+
+  /// No description provided for @warehouseStatRestockHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajo o agotado'**
+  String get warehouseStatRestockHint;
+
+  /// No description provided for @warehouseInvestedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Invertido (costo)'**
+  String get warehouseInvestedLabel;
+
+  /// No description provided for @warehouseToolExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get warehouseToolExport;
+
+  /// No description provided for @warehouseAisleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasillo {letter}'**
+  String warehouseAisleTitle(String letter);
+
+  /// No description provided for @warehouseNoAisle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pasillo'**
+  String get warehouseNoAisle;
+
+  /// No description provided for @warehouseProductCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0 {0 productos} =1 {1 producto} other {{count} productos}}'**
+  String warehouseProductCount(int count);
+
+  /// No description provided for @warehouseNewProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto'**
+  String get warehouseNewProduct;
+
+  /// No description provided for @warehouseCardMeta.
+  ///
+  /// In es, this message translates to:
+  /// **'{sku} · Res: 0 uds'**
+  String warehouseCardMeta(String sku);
+
+  /// No description provided for @warehouseCardCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo {cost}'**
+  String warehouseCardCost(String cost);
+
+  /// No description provided for @warehouseStockPhysical.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock físico'**
+  String get warehouseStockPhysical;
+
+  /// No description provided for @warehouseStockMinimum.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} / mín. {minimum} uds'**
+  String warehouseStockMinimum(int count, int minimum);
 }
 
 class _AppLocalizationsDelegate
