@@ -8,14 +8,17 @@ import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/catalog_sync.dart';
 import '../../company/data/company_repository.dart';
 import '../data/product_repository.dart';
+import 'advanced_tab.dart';
 import 'general_stock_tab.dart';
+import 'prices_tab.dart';
 
 enum _SaveMode { saveProduct, saveSameData, saveBlank }
 
 class NewProductScreen extends ConsumerStatefulWidget {
-  const NewProductScreen({super.key, required this.locationType});
+  const NewProductScreen({super.key, required this.locationType, this.role});
 
   final String locationType;
+  final String? role;
 
   @override
   ConsumerState<NewProductScreen> createState() => _NewProductScreenState();
@@ -29,6 +32,18 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
   final _descriptionController = TextEditingController();
   final _quantityController = TextEditingController(text: '0');
   final _positionController = TextEditingController();
+  final _costController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _stockMinController = TextEditingController();
+  final _stockMaxController = TextEditingController();
+  final _stockTargetController = TextEditingController();
+  final _reorderPointController = TextEditingController();
+  final _lotCodeController = TextEditingController();
+  final _expiryDateController = TextEditingController();
+  final _serialPrefixController = TextEditingController();
+  final _storageReqController = TextEditingController();
+  final _distRulesController = TextEditingController();
+  final _techInfoController = TextEditingController();
 
   ProductFormData? _data;
   bool _loading = true;
@@ -54,12 +69,39 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
   late String _operationId;
   bool _generatingBarcode = false;
 
+  List<PriceTierDraft> _tiers = [];
+  List<QuickButtonDraft> _quickButtons = [];
+  List<VariantDraft> _variants = [];
+  bool _posAvailable = true;
+  bool _salesEnabled = true;
+  bool _allowNoStock = false;
+  String _availability = 'disponible';
+  bool _warehouseSalesEnabled = false;
+  bool _useVariants = false;
+  late String _variantAttr;
+  bool _trackLot = false;
+  bool _trackExpiry = false;
+  bool _trackSerial = false;
+  String _currency = 'BOB';
+  String _tax = 'sin_impuesto';
+  bool _active = true;
+
   bool get _isWarehouse => widget.locationType == 'almacen';
+
+  bool get _isAdmin {
+    final role = widget.role ?? _data?.rol ?? 'administrador';
+    return role == 'administrador' || role == 'propietario';
+  }
+
+  bool get _canManagePrices => _isAdmin;
+
+  bool get _canManageStatus => _isAdmin;
 
   @override
   void initState() {
     super.initState();
     _unit = _isWarehouse ? 'caja' : 'unidad';
+    _variantAttr = _isWarehouse ? 'presentacion' : 'talla';
     _productId = newUuidV4();
     _operationId = newUuidV4();
     _load();
@@ -74,6 +116,27 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
     _descriptionController.dispose();
     _quantityController.dispose();
     _positionController.dispose();
+    _costController.dispose();
+    _priceController.dispose();
+    _stockMinController.dispose();
+    _stockMaxController.dispose();
+    _stockTargetController.dispose();
+    _reorderPointController.dispose();
+    _lotCodeController.dispose();
+    _expiryDateController.dispose();
+    _serialPrefixController.dispose();
+    _storageReqController.dispose();
+    _distRulesController.dispose();
+    _techInfoController.dispose();
+    for (final tier in _tiers) {
+      tier.dispose();
+    }
+    for (final button in _quickButtons) {
+      button.dispose();
+    }
+    for (final variant in _variants) {
+      variant.dispose();
+    }
     super.dispose();
   }
 
@@ -397,6 +460,188 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
     });
   }
 
+  static int? _parseScaled(String raw, int decimals) {
+    var text = raw.trim();
+    if (text.isEmpty) return null;
+    text = text.replaceAll(',', '.');
+    if (text.startsWith('+') || text.startsWith('-')) return null;
+    final parts = text.split('.');
+    if (parts.length > 2) return null;
+    final wholeText = parts[0];
+    final fractionText = parts.length == 2 ? parts[1] : '';
+    if (wholeText.isEmpty && fractionText.isEmpty) return null;
+    if (wholeText.isNotEmpty && !RegExp(r'^\d+$').hasMatch(wholeText)) {
+      return null;
+    }
+    if (fractionText.isNotEmpty && !RegExp(r'^\d+$').hasMatch(fractionText)) {
+      return null;
+    }
+    if (fractionText.length > decimals) return null;
+    final whole = wholeText.isEmpty ? 0 : int.tryParse(wholeText);
+    if (whole == null) return null;
+    final fraction = fractionText.isEmpty ? 0 : int.tryParse(fractionText);
+    if (fraction == null) return null;
+    var scale = 1;
+    for (var i = 0; i < decimals; i++) {
+      scale *= 10;
+    }
+    var fractionScale = 1;
+    for (var i = fractionText.length; i < decimals; i++) {
+      fractionScale *= 10;
+    }
+    return whole * scale + fraction * fractionScale;
+  }
+
+  int get _initialValuationCents {
+    final cost = _parseScaled(_costController.text, 2);
+    if (cost == null) return 0;
+    final quantity = int.tryParse(_quantityController.text.trim()) ?? 0;
+    if (quantity <= 0) return 0;
+    return cost * quantity;
+  }
+
+  void _onPricingChanged() {
+    setState(() {});
+  }
+
+  void _addTier() {
+    setState(() {
+      _tiers = [..._tiers, PriceTierDraft()];
+      _formError = null;
+    });
+  }
+
+  void _removeTier(int index) {
+    if (index < 0 || index >= _tiers.length) return;
+    final removed = _tiers[index];
+    setState(() {
+      _tiers = [..._tiers]..removeAt(index);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
+  }
+
+  void _addQuickButton() {
+    setState(() {
+      _quickButtons = [..._quickButtons, QuickButtonDraft()];
+      _formError = null;
+    });
+  }
+
+  void _removeQuickButton(int index) {
+    if (index < 0 || index >= _quickButtons.length) return;
+    final removed = _quickButtons[index];
+    setState(() {
+      _quickButtons = [..._quickButtons]..removeAt(index);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
+  }
+
+  void _onUseVariantsChanged(bool value) {
+    setState(() {
+      _useVariants = value;
+      if (value && _variants.isEmpty) {
+        _variants = [VariantDraft()];
+      }
+      _formError = null;
+    });
+  }
+
+  void _addVariant() {
+    setState(() {
+      _variants = [..._variants, VariantDraft()];
+      _formError = null;
+    });
+  }
+
+  void _removeVariant(int index) {
+    if (index < 0 || index >= _variants.length) return;
+    final removed = _variants[index];
+    setState(() {
+      _variants = [..._variants]..removeAt(index);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
+  }
+
+  String? _validatePricingAndStock(AppLocalizations l10n) {
+    if (_canManagePrices) {
+      final costText = _costController.text.trim();
+      if (costText.isNotEmpty && _parseScaled(costText, 2) == null) {
+        return l10n.productCostInvalid;
+      }
+      final priceText = _priceController.text.trim();
+      if (priceText.isNotEmpty && _parseScaled(priceText, 6) == null) {
+        return l10n.productPriceInvalid;
+      }
+      if (_tiers.isNotEmpty) {
+        if (priceText.isEmpty) {
+          return l10n.productPriceRequiredForLevels;
+        }
+        final seenFrom = <int>{};
+        for (final tier in _tiers) {
+          final from = int.tryParse(tier.desdeController.text.trim());
+          if (from == null || from < 2) {
+            return l10n.productTierFromInvalid;
+          }
+          if (!seenFrom.add(from)) {
+            return l10n.productTierFromDuplicate;
+          }
+          final price = _parseScaled(tier.precioController.text, 6);
+          if (price == null) {
+            return l10n.productTierPriceInvalid;
+          }
+        }
+      }
+    }
+    if (_canManagePrices && _quickButtons.isNotEmpty) {
+      final seenQuantities = <int>{};
+      for (final button in _quickButtons) {
+        final quantity = int.tryParse(button.cantidadController.text.trim());
+        if (quantity == null || quantity <= 0) {
+          return l10n.productQuickButtonQtyInvalid;
+        }
+        if (!seenQuantities.add(quantity)) {
+          return l10n.productQuickButtonQtyDuplicate;
+        }
+      }
+    }
+    final stockControllers = <TextEditingController>[
+      _stockMinController,
+      if (_isWarehouse) _stockMaxController,
+      if (_isWarehouse) _stockTargetController,
+      if (_isWarehouse) _reorderPointController,
+    ];
+    for (final controller in stockControllers) {
+      final text = controller.text.trim();
+      if (text.isEmpty) continue;
+      final value = int.tryParse(text);
+      if (value == null || value < 0) {
+        return l10n.productStockLevelInvalid;
+      }
+    }
+    return null;
+  }
+
+  String? _validateAdvanced(AppLocalizations l10n) {
+    if (!_useVariants) return null;
+    for (final variant in _variants) {
+      final stockText = variant.stockController.text.trim();
+      if (stockText.isNotEmpty) {
+        final stock = int.tryParse(stockText);
+        if (stock == null || stock < 0) {
+          return l10n.productVariantStockInvalid;
+        }
+      }
+      if (_canManagePrices) {
+        final priceText = variant.precioController.text.trim();
+        if (priceText.isNotEmpty &&
+            _parseScaled(priceText, _isWarehouse ? 2 : 6) == null) {
+          return l10n.productVariantPriceInvalid;
+        }
+      }
+    }
+    return null;
+  }
+
   bool _validateFields(AppLocalizations l10n) {
     final name = _nameController.text.trim();
     final sku = _skuController.text.trim();
@@ -429,12 +674,92 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
       });
       return false;
     }
+    final pricingError = _validatePricingAndStock(l10n);
+    if (pricingError != null) {
+      setState(() {
+        _nameError = null;
+        _skuError = null;
+        _barcodeError = null;
+        _formError = pricingError;
+        _tabIndex = 1;
+      });
+      return false;
+    }
+    final advancedError = _validateAdvanced(l10n);
+    if (advancedError != null) {
+      setState(() {
+        _nameError = null;
+        _skuError = null;
+        _barcodeError = null;
+        _formError = advancedError;
+        _tabIndex = 2;
+      });
+      return false;
+    }
     setState(() {
       _nameError = null;
       _skuError = null;
       _barcodeError = null;
+      _formError = null;
     });
     return true;
+  }
+
+  List<Map<String, dynamic>> _buildPricesPayload() {
+    final prices = <Map<String, dynamic>>[];
+    final priceText = _priceController.text.trim();
+    final salePriceEnabled = _isWarehouse ? _warehouseSalesEnabled : true;
+    if (salePriceEnabled && priceText.isNotEmpty) {
+      prices.add({
+        'desde': 1,
+        'precio_micros': _parseScaled(priceText, 6),
+        'etiqueta': 'Precio venta normal',
+      });
+    }
+    if (!_isWarehouse) {
+      for (final tier in _tiers) {
+        prices.add({
+          'desde': int.parse(tier.desdeController.text.trim()),
+          'precio_micros': _parseScaled(tier.precioController.text, 6),
+          'etiqueta': tier.etiquetaController.text.trim(),
+        });
+      }
+    }
+    return prices;
+  }
+
+  List<Map<String, dynamic>> _buildQuickButtonsPayload() {
+    return [
+      for (final button in _quickButtons)
+        {
+          'cantidad': int.parse(button.cantidadController.text.trim()),
+          if (button.etiquetaController.text.trim().isNotEmpty)
+            'etiqueta': button.etiquetaController.text.trim(),
+        },
+    ];
+  }
+
+  List<Map<String, dynamic>> _buildVariantsPayload() {
+    final result = <Map<String, dynamic>>[];
+    for (final variant in _variants) {
+      final map = <String, dynamic>{
+        'nombre': variant.nombreController.text.trim(),
+        'sku': variant.skuController.text.trim().toUpperCase(),
+      };
+      final stockText = variant.stockController.text.trim();
+      if (stockText.isNotEmpty) {
+        map['stock'] = int.tryParse(stockText);
+      }
+      if (_canManagePrices) {
+        final priceText = variant.precioController.text.trim();
+        if (priceText.isNotEmpty) {
+          final parsed = _parseScaled(priceText, _isWarehouse ? 2 : 6);
+          map[_isWarehouse ? 'costo_centavos' : 'precio_micros'] = parsed;
+        }
+      }
+      result.add(map);
+    }
+    return result;
   }
 
   Future<void> _openSaveAnother() async {
@@ -490,6 +815,87 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
     if (brand.isNotEmpty) product['marca'] = brand;
     if (description.isNotEmpty) product['descripcion'] = description;
     if (position.isNotEmpty) product['posicion'] = position;
+
+    if (_canManagePrices) {
+      final costText = _costController.text.trim();
+      if (costText.isNotEmpty) {
+        product['costo_centavos'] = _parseScaled(costText, 2);
+      }
+      final prices = _buildPricesPayload();
+      if (prices.isNotEmpty) product['precios'] = prices;
+    }
+    if (!_isWarehouse) {
+      product['disponible_pos'] = _posAvailable;
+      product['venta_habilitada'] = _salesEnabled;
+      product['permite_sin_stock'] = _allowNoStock;
+      product['disponibilidad'] = _availability;
+    } else if (_canManagePrices) {
+      product['venta_habilitada'] = _warehouseSalesEnabled;
+    }
+    final stockMinText = _stockMinController.text.trim();
+    if (stockMinText.isNotEmpty) {
+      product['stock_minimo'] = int.tryParse(stockMinText);
+    }
+    if (_isWarehouse) {
+      final stockMaxText = _stockMaxController.text.trim();
+      if (stockMaxText.isNotEmpty) {
+        product['stock_maximo'] = int.tryParse(stockMaxText);
+      }
+      final stockTargetText = _stockTargetController.text.trim();
+      if (stockTargetText.isNotEmpty) {
+        product['stock_objetivo'] = int.tryParse(stockTargetText);
+      }
+      final reorderPointText = _reorderPointController.text.trim();
+      if (reorderPointText.isNotEmpty) {
+        product['punto_reposicion'] = int.tryParse(reorderPointText);
+      }
+    }
+    if (_canManagePrices && _quickButtons.isNotEmpty) {
+      product['botones_venta_rapida'] = _buildQuickButtonsPayload();
+    }
+
+    if (_useVariants && _variants.isNotEmpty) {
+      product['variantes'] = _buildVariantsPayload();
+      product['atributo_variante'] = _variantAttr;
+    }
+    if (_trackLot) {
+      product['control_lote'] = true;
+      final lotCode = _lotCodeController.text.trim();
+      if (lotCode.isNotEmpty) product['lote_inicial'] = lotCode;
+    }
+    if (_trackExpiry) {
+      product['control_vencimiento'] = true;
+      final expiryDate = _expiryDateController.text.trim();
+      if (expiryDate.isNotEmpty) {
+        product['fecha_vencimiento'] = expiryDate;
+      }
+    }
+    if (_trackSerial) {
+      product['control_serie'] = true;
+      final serialPrefix = _serialPrefixController.text.trim();
+      if (serialPrefix.isNotEmpty) product['prefijo_serie'] = serialPrefix;
+    }
+    if (_isWarehouse) {
+      final storageReq = _storageReqController.text.trim();
+      if (storageReq.isNotEmpty) {
+        product['requisitos_almacenamiento'] = storageReq;
+      }
+      final distRules = _distRulesController.text.trim();
+      if (distRules.isNotEmpty) {
+        product['reglas_distribucion'] = distRules;
+      }
+    }
+    if (_canManagePrices) {
+      product['moneda'] = _currency;
+      product['impuesto'] = _tax;
+    }
+    final techInfo = _techInfoController.text.trim();
+    if (techInfo.isNotEmpty) {
+      product['informacion_tecnica'] = techInfo;
+    }
+    if (_canManageStatus) {
+      product['activo'] = _active;
+    }
 
     setState(() {
       _saving = true;
@@ -549,6 +955,56 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
       _unit = _isWarehouse ? 'caja' : 'unidad';
       _quantityController.text = '0';
       _positionController.clear();
+      _costController.clear();
+      _priceController.clear();
+      _stockMinController.clear();
+      _stockMaxController.clear();
+      _stockTargetController.clear();
+      _reorderPointController.clear();
+      _lotCodeController.clear();
+      _expiryDateController.clear();
+      _serialPrefixController.clear();
+      _storageReqController.clear();
+      _distRulesController.clear();
+      _techInfoController.clear();
+      _posAvailable = true;
+      _salesEnabled = true;
+      _allowNoStock = false;
+      _availability = 'disponible';
+      _warehouseSalesEnabled = false;
+      _useVariants = false;
+      _variantAttr = _isWarehouse ? 'presentacion' : 'talla';
+      _trackLot = false;
+      _trackExpiry = false;
+      _trackSerial = false;
+      _currency = 'BOB';
+      _tax = 'sin_impuesto';
+      _active = true;
+      final oldTiers = _tiers;
+      _tiers = [];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final tier in oldTiers) {
+          tier.dispose();
+        }
+      });
+      final oldQuickButtons = _quickButtons;
+      _quickButtons = [];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final button in oldQuickButtons) {
+          button.dispose();
+        }
+      });
+      final oldVariants = _variants;
+      _variants = [];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final variant in oldVariants) {
+          variant.dispose();
+        }
+      });
+    } else {
+      for (final variant in _variants) {
+        variant.skuController.clear();
+      }
     }
   }
 
@@ -946,7 +1402,89 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
                   onDecrementQuantity: _decrementQuantity,
                   onIncrementQuantity: _incrementQuantity,
                 )
-              : _ComingSoonTab(label: tabs[_tabIndex]),
+              : _tabIndex == 1
+              ? PricesTab(
+                  isWarehouse: _isWarehouse,
+                  canManagePrices: _canManagePrices,
+                  costController: _costController,
+                  priceController: _priceController,
+                  onCostChanged: _onPricingChanged,
+                  tiers: _tiers,
+                  quickButtons: _quickButtons,
+                  onAddTier: _addTier,
+                  onRemoveTier: _removeTier,
+                  onAddQuickButton: _addQuickButton,
+                  onRemoveQuickButton: _removeQuickButton,
+                  posAvailable: _posAvailable,
+                  salesEnabled: _salesEnabled,
+                  allowNoStock: _allowNoStock,
+                  onPosAvailableChanged: (value) {
+                    setState(() => _posAvailable = value);
+                  },
+                  onSalesEnabledChanged: (value) {
+                    setState(() => _salesEnabled = value);
+                  },
+                  onAllowNoStockChanged: (value) {
+                    setState(() => _allowNoStock = value);
+                  },
+                  stockMinController: _stockMinController,
+                  availability: _availability,
+                  onAvailabilityChanged: (value) {
+                    setState(() => _availability = value);
+                  },
+                  stockMaxController: _stockMaxController,
+                  stockTargetController: _stockTargetController,
+                  reorderPointController: _reorderPointController,
+                  warehouseSalesEnabled: _warehouseSalesEnabled,
+                  onWarehouseSalesEnabledChanged: (value) {
+                    setState(() => _warehouseSalesEnabled = value);
+                  },
+                  initialValuationCents: _initialValuationCents,
+                )
+              : AdvancedTab(
+                  isWarehouse: _isWarehouse,
+                  canManagePrices: _canManagePrices,
+                  canManageStatus: _canManageStatus,
+                  useVariants: _useVariants,
+                  onUseVariantsChanged: _onUseVariantsChanged,
+                  variantAttr: _variantAttr,
+                  onVariantAttrChanged: (value) {
+                    setState(() => _variantAttr = value);
+                  },
+                  variants: _variants,
+                  onAddVariant: _addVariant,
+                  onRemoveVariant: _removeVariant,
+                  trackLot: _trackLot,
+                  onTrackLotChanged: (value) {
+                    setState(() => _trackLot = value);
+                  },
+                  lotController: _lotCodeController,
+                  trackExpiry: _trackExpiry,
+                  onTrackExpiryChanged: (value) {
+                    setState(() => _trackExpiry = value);
+                  },
+                  expiryController: _expiryDateController,
+                  trackSerial: _trackSerial,
+                  onTrackSerialChanged: (value) {
+                    setState(() => _trackSerial = value);
+                  },
+                  serialController: _serialPrefixController,
+                  storageReqController: _storageReqController,
+                  distRulesController: _distRulesController,
+                  currency: _currency,
+                  onCurrencyChanged: (value) {
+                    setState(() => _currency = value);
+                  },
+                  tax: _tax,
+                  onTaxChanged: (value) {
+                    setState(() => _tax = value);
+                  },
+                  techInfoController: _techInfoController,
+                  active: _active,
+                  onActiveChanged: (value) {
+                    setState(() => _active = value);
+                  },
+                ),
         ),
         if (_formError != null)
           Container(
@@ -977,48 +1515,6 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ComingSoonTab extends StatelessWidget {
-  const _ComingSoonTab({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      key: const Key('comingSoonTab'),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.hourglass_empty,
-              size: 40,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.navComingSoon,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

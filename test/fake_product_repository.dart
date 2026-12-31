@@ -7,6 +7,7 @@ class FakeProductRepository implements ProductRepository {
     List<ProductSupplier>? suppliers,
     Map<String, List<String>>? positions,
     this.generateBarcodeResult = '7771234567890',
+    this.role = 'administrador',
   }) : locationNames =
            locationNames ??
            const {
@@ -41,6 +42,7 @@ class FakeProductRepository implements ProductRepository {
   final List<ProductSupplier> suppliers;
   final Map<String, List<String>> positions;
   String generateBarcodeResult;
+  String role;
 
   Object? loadError;
   Object? saveError;
@@ -73,6 +75,7 @@ class FakeProductRepository implements ProductRepository {
       categorias: List<ProductCategory>.from(categories),
       proveedores: List<ProductSupplier>.from(suppliers),
       posiciones: List<String>.from(positions[tipoUbicacion] ?? const []),
+      rol: role,
     );
   }
 

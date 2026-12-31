@@ -1153,6 +1153,570 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La cantidad debe ser un número entero mayor o igual a 0.'**
   String get productStockInvalid;
+
+  /// No description provided for @productCostsPricesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Costos y precios en Tienda'**
+  String get productCostsPricesTitle;
+
+  /// No description provided for @productLocalBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Local'**
+  String get productLocalBadge;
+
+  /// No description provided for @productCostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo adquisición (Bs.)'**
+  String get productCostLabel;
+
+  /// No description provided for @productPriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio venta normal (Bs.)'**
+  String get productPriceLabel;
+
+  /// No description provided for @productAmountPlaceholder.
+  ///
+  /// In es, this message translates to:
+  /// **'0.00'**
+  String get productAmountPlaceholder;
+
+  /// No description provided for @productBsValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Bs. {value}'**
+  String productBsValue(String value);
+
+  /// No description provided for @productPriceTiersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Niveles de precio (POS)'**
+  String get productPriceTiersTitle;
+
+  /// No description provided for @productPriceTiersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se aplican solos en POS según la cantidad.'**
+  String get productPriceTiersHint;
+
+  /// No description provided for @productAddTierButton.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Nivel'**
+  String get productAddTierButton;
+
+  /// No description provided for @productTierLabelHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Docena'**
+  String get productTierLabelHint;
+
+  /// No description provided for @productTierFromHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get productTierFromHint;
+
+  /// No description provided for @productTierPriceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Bs.'**
+  String get productTierPriceHint;
+
+  /// No description provided for @productRemoveTierTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar nivel'**
+  String get productRemoveTierTooltip;
+
+  /// No description provided for @productQuickButtonsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Botones de venta rápida'**
+  String get productQuickButtonsTitle;
+
+  /// No description provided for @productQuickButtonsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidades sugeridas para vender con un toque en POS.'**
+  String get productQuickButtonsHint;
+
+  /// No description provided for @productAddQuickButton.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Botón'**
+  String get productAddQuickButton;
+
+  /// No description provided for @productQuickButtonLabelHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Etiqueta (opcional)'**
+  String get productQuickButtonLabelHint;
+
+  /// No description provided for @productQuickButtonQtyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad'**
+  String get productQuickButtonQtyHint;
+
+  /// No description provided for @productRemoveQuickButtonTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar botón'**
+  String get productRemoveQuickButtonTooltip;
+
+  /// No description provided for @productSalesConfigTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración de ventas en Tienda'**
+  String get productSalesConfigTitle;
+
+  /// No description provided for @productPosAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible en POS'**
+  String get productPosAvailable;
+
+  /// No description provided for @productPosAvailableHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Visible para cobro inmediato en caja'**
+  String get productPosAvailableHint;
+
+  /// No description provided for @productSalesEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Habilitado para la venta'**
+  String get productSalesEnabled;
+
+  /// No description provided for @productAllowNoStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir venta sin stock disponible'**
+  String get productAllowNoStock;
+
+  /// No description provided for @productMinStockAlertLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Alerta stock mínimo'**
+  String get productMinStockAlertLabel;
+
+  /// No description provided for @productAvailabilityLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponibilidad'**
+  String get productAvailabilityLabel;
+
+  /// No description provided for @productAvailabilityAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get productAvailabilityAvailable;
+
+  /// No description provided for @productAvailabilityBackorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajo pedido'**
+  String get productAvailabilityBackorder;
+
+  /// No description provided for @productAvailabilityDisplayOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo exhibición'**
+  String get productAvailabilityDisplayOnly;
+
+  /// No description provided for @productAvailabilityPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausado'**
+  String get productAvailabilityPaused;
+
+  /// No description provided for @productWarehouseCostTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo y valoración en Almacén'**
+  String get productWarehouseCostTitle;
+
+  /// No description provided for @productOptionalBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional'**
+  String get productOptionalBadge;
+
+  /// No description provided for @productInitialValuation.
+  ///
+  /// In es, this message translates to:
+  /// **'Valoración inicial'**
+  String get productInitialValuation;
+
+  /// No description provided for @productStockLevelsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Niveles y control de reposición'**
+  String get productStockLevelsTitle;
+
+  /// No description provided for @productStockMinLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock mínimo'**
+  String get productStockMinLabel;
+
+  /// No description provided for @productStockMaxLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock máximo (opc.)'**
+  String get productStockMaxLabel;
+
+  /// No description provided for @productStockTargetLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock objetivo'**
+  String get productStockTargetLabel;
+
+  /// No description provided for @productReorderPointLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Punto de reposición'**
+  String get productReorderPointLabel;
+
+  /// No description provided for @productEnableSalePrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Habilitar precios de venta'**
+  String get productEnableSalePrice;
+
+  /// No description provided for @productEnableSalePriceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo si este almacén también vende'**
+  String get productEnableSalePriceHint;
+
+  /// No description provided for @productWarehousePriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio referencial (Bs.)'**
+  String get productWarehousePriceLabel;
+
+  /// No description provided for @productVariantsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Variantes y presentaciones'**
+  String get productVariantsTitle;
+
+  /// No description provided for @productVariantsHintStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Talla, color, modelo o presentación'**
+  String get productVariantsHintStore;
+
+  /// No description provided for @productVariantsHintWarehouse.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja, paquete, formato o presentación'**
+  String get productVariantsHintWarehouse;
+
+  /// No description provided for @productVariantAttrLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Atributo'**
+  String get productVariantAttrLabel;
+
+  /// No description provided for @productAttrPresentation.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentación'**
+  String get productAttrPresentation;
+
+  /// No description provided for @productAttrSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Talla'**
+  String get productAttrSize;
+
+  /// No description provided for @productAttrColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color'**
+  String get productAttrColor;
+
+  /// No description provided for @productAttrModel.
+  ///
+  /// In es, this message translates to:
+  /// **'Modelo'**
+  String get productAttrModel;
+
+  /// No description provided for @productAttrMaterial.
+  ///
+  /// In es, this message translates to:
+  /// **'Material'**
+  String get productAttrMaterial;
+
+  /// No description provided for @productVariantNameHintStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Rojo / XL'**
+  String get productVariantNameHintStore;
+
+  /// No description provided for @productVariantNameHintWarehouse.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Caja x 12'**
+  String get productVariantNameHintWarehouse;
+
+  /// No description provided for @productVariantSkuHint.
+  ///
+  /// In es, this message translates to:
+  /// **'SKU'**
+  String get productVariantSkuHint;
+
+  /// No description provided for @productVariantPriceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get productVariantPriceHint;
+
+  /// No description provided for @productVariantCostHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo'**
+  String get productVariantCostHint;
+
+  /// No description provided for @productVariantStockHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock'**
+  String get productVariantStockHint;
+
+  /// No description provided for @productAddVariantButton.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Agregar variante'**
+  String get productAddVariantButton;
+
+  /// No description provided for @productRemoveVariantTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar variante'**
+  String get productRemoveVariantTooltip;
+
+  /// No description provided for @productTraceabilityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trazabilidad e inventario avanzado'**
+  String get productTraceabilityTitle;
+
+  /// No description provided for @productTrackLot.
+  ///
+  /// In es, this message translates to:
+  /// **'Lote'**
+  String get productTrackLot;
+
+  /// No description provided for @productTrackExpiry.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencim.'**
+  String get productTrackExpiry;
+
+  /// No description provided for @productTrackSerial.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie'**
+  String get productTrackSerial;
+
+  /// No description provided for @productLotCodeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de lote inicial (Ej: LOT-2026)'**
+  String get productLotCodeHint;
+
+  /// No description provided for @productExpiryDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencimiento'**
+  String get productExpiryDateLabel;
+
+  /// No description provided for @productExpiryDateHint.
+  ///
+  /// In es, this message translates to:
+  /// **'AAAA-MM-DD'**
+  String get productExpiryDateHint;
+
+  /// No description provided for @productSerialPrefixHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefijo de serie (Ej: SN-)'**
+  String get productSerialPrefixHint;
+
+  /// No description provided for @productStorageReqLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Requisitos de almacenamiento'**
+  String get productStorageReqLabel;
+
+  /// No description provided for @productStorageReqHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Lugar seco, refrigerado 4°C...'**
+  String get productStorageReqHint;
+
+  /// No description provided for @productDistRulesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas de distribución'**
+  String get productDistRulesLabel;
+
+  /// No description provided for @productDistRulesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Despachar en cajas de 12 uds'**
+  String get productDistRulesHint;
+
+  /// No description provided for @productCurrencyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get productCurrencyLabel;
+
+  /// No description provided for @productCurrencyBob.
+  ///
+  /// In es, this message translates to:
+  /// **'BOB (Bs.)'**
+  String get productCurrencyBob;
+
+  /// No description provided for @productCurrencyUsd.
+  ///
+  /// In es, this message translates to:
+  /// **'USD (\$)'**
+  String get productCurrencyUsd;
+
+  /// No description provided for @productCurrencyEur.
+  ///
+  /// In es, this message translates to:
+  /// **'EUR (€)'**
+  String get productCurrencyEur;
+
+  /// No description provided for @productTaxLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get productTaxLabel;
+
+  /// No description provided for @productTaxNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impuesto'**
+  String get productTaxNone;
+
+  /// No description provided for @productTaxIva.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA 13%'**
+  String get productTaxIva;
+
+  /// No description provided for @productTaxIt.
+  ///
+  /// In es, this message translates to:
+  /// **'IT 3%'**
+  String get productTaxIt;
+
+  /// No description provided for @productTechInfoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Información técnica'**
+  String get productTechInfoLabel;
+
+  /// No description provided for @productTechInfoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Especificaciones, peso, medidas...'**
+  String get productTechInfoHint;
+
+  /// No description provided for @productStatusLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado en catálogo'**
+  String get productStatusLabel;
+
+  /// No description provided for @productStatusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get productStatusActive;
+
+  /// No description provided for @productStatusInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get productStatusInactive;
+
+  /// No description provided for @productCostInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El costo debe ser un monto válido con hasta 2 decimales.'**
+  String get productCostInvalid;
+
+  /// No description provided for @productPriceInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio debe ser un monto válido con hasta 6 decimales.'**
+  String get productPriceInvalid;
+
+  /// No description provided for @productPriceRequiredForLevels.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el precio venta normal para usar niveles de precio.'**
+  String get productPriceRequiredForLevels;
+
+  /// No description provided for @productTierFromInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El \'Desde\' de cada nivel debe ser un número entero mayor o igual a 2.'**
+  String get productTierFromInvalid;
+
+  /// No description provided for @productTierFromDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'No puede haber niveles con el mismo \'Desde\'.'**
+  String get productTierFromDuplicate;
+
+  /// No description provided for @productTierPriceInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un precio válido para cada nivel.'**
+  String get productTierPriceInvalid;
+
+  /// No description provided for @productQuickButtonQtyInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La cantidad de cada botón de venta rápida debe ser mayor a 0.'**
+  String get productQuickButtonQtyInvalid;
+
+  /// No description provided for @productQuickButtonQtyDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'No puede haber botones de venta rápida con la misma cantidad.'**
+  String get productQuickButtonQtyDuplicate;
+
+  /// No description provided for @productStockLevelInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Los niveles de stock deben ser números enteros mayores o iguales a 0.'**
+  String get productStockLevelInvalid;
+
+  /// No description provided for @productVariantPriceInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio o costo de la variante no es válido.'**
+  String get productVariantPriceInvalid;
+
+  /// No description provided for @productVariantStockInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El stock de la variante debe ser un entero mayor o igual a 0.'**
+  String get productVariantStockInvalid;
 }
 
 class _AppLocalizationsDelegate

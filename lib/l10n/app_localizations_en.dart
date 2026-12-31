@@ -566,4 +566,301 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get productStockInvalid =>
       'Quantity must be a whole number greater than or equal to 0.';
+
+  @override
+  String get productCostsPricesTitle => 'Costs and prices in Store';
+
+  @override
+  String get productLocalBadge => 'Local';
+
+  @override
+  String get productCostLabel => 'Acquisition cost (Bs.)';
+
+  @override
+  String get productPriceLabel => 'Normal sale price (Bs.)';
+
+  @override
+  String get productAmountPlaceholder => '0.00';
+
+  @override
+  String productBsValue(String value) {
+    return 'Bs. $value';
+  }
+
+  @override
+  String get productPriceTiersTitle => 'Price tiers (POS)';
+
+  @override
+  String get productPriceTiersHint =>
+      'Apply automatically at POS based on quantity.';
+
+  @override
+  String get productAddTierButton => '+ Tier';
+
+  @override
+  String get productTierLabelHint => 'e.g. Dozen';
+
+  @override
+  String get productTierFromHint => 'From';
+
+  @override
+  String get productTierPriceHint => 'Bs.';
+
+  @override
+  String get productRemoveTierTooltip => 'Remove tier';
+
+  @override
+  String get productQuickButtonsTitle => 'Quick sale buttons';
+
+  @override
+  String get productQuickButtonsHint =>
+      'Suggested quantities to sell with one tap at POS.';
+
+  @override
+  String get productAddQuickButton => '+ Button';
+
+  @override
+  String get productQuickButtonLabelHint => 'Label (optional)';
+
+  @override
+  String get productQuickButtonQtyHint => 'Quantity';
+
+  @override
+  String get productRemoveQuickButtonTooltip => 'Remove button';
+
+  @override
+  String get productSalesConfigTitle => 'Store sales settings';
+
+  @override
+  String get productPosAvailable => 'Available in POS';
+
+  @override
+  String get productPosAvailableHint => 'Visible for immediate checkout';
+
+  @override
+  String get productSalesEnabled => 'Enabled for sale';
+
+  @override
+  String get productAllowNoStock => 'Allow sale without available stock';
+
+  @override
+  String get productMinStockAlertLabel => 'Minimum stock alert';
+
+  @override
+  String get productAvailabilityLabel => 'Availability';
+
+  @override
+  String get productAvailabilityAvailable => 'Available';
+
+  @override
+  String get productAvailabilityBackorder => 'On backorder';
+
+  @override
+  String get productAvailabilityDisplayOnly => 'Display only';
+
+  @override
+  String get productAvailabilityPaused => 'Paused';
+
+  @override
+  String get productWarehouseCostTitle => 'Cost and valuation in Warehouse';
+
+  @override
+  String get productOptionalBadge => 'Optional';
+
+  @override
+  String get productInitialValuation => 'Initial valuation';
+
+  @override
+  String get productStockLevelsTitle => 'Levels and replenishment control';
+
+  @override
+  String get productStockMinLabel => 'Minimum stock';
+
+  @override
+  String get productStockMaxLabel => 'Maximum stock (optional)';
+
+  @override
+  String get productStockTargetLabel => 'Target stock';
+
+  @override
+  String get productReorderPointLabel => 'Reorder point';
+
+  @override
+  String get productEnableSalePrice => 'Enable sale prices';
+
+  @override
+  String get productEnableSalePriceHint => 'Only if this warehouse also sells';
+
+  @override
+  String get productWarehousePriceLabel => 'Reference price (Bs.)';
+
+  @override
+  String get productVariantsTitle => 'Variants and presentations';
+
+  @override
+  String get productVariantsHintStore => 'Size, color, model or presentation';
+
+  @override
+  String get productVariantsHintWarehouse =>
+      'Box, pack, format or presentation';
+
+  @override
+  String get productVariantAttrLabel => 'Attribute';
+
+  @override
+  String get productAttrPresentation => 'Presentation';
+
+  @override
+  String get productAttrSize => 'Size';
+
+  @override
+  String get productAttrColor => 'Color';
+
+  @override
+  String get productAttrModel => 'Model';
+
+  @override
+  String get productAttrMaterial => 'Material';
+
+  @override
+  String get productVariantNameHintStore => 'e.g. Red / XL';
+
+  @override
+  String get productVariantNameHintWarehouse => 'e.g. Box x 12';
+
+  @override
+  String get productVariantSkuHint => 'SKU';
+
+  @override
+  String get productVariantPriceHint => 'Price';
+
+  @override
+  String get productVariantCostHint => 'Cost';
+
+  @override
+  String get productVariantStockHint => 'Stock';
+
+  @override
+  String get productAddVariantButton => '+ Add variant';
+
+  @override
+  String get productRemoveVariantTooltip => 'Remove variant';
+
+  @override
+  String get productTraceabilityTitle => 'Traceability and advanced inventory';
+
+  @override
+  String get productTrackLot => 'Lot';
+
+  @override
+  String get productTrackExpiry => 'Expiry';
+
+  @override
+  String get productTrackSerial => 'Serial';
+
+  @override
+  String get productLotCodeHint => 'Initial lot code (e.g. LOT-2026)';
+
+  @override
+  String get productExpiryDateLabel => 'Expiry date';
+
+  @override
+  String get productExpiryDateHint => 'YYYY-MM-DD';
+
+  @override
+  String get productSerialPrefixHint => 'Serial prefix (e.g. SN-)';
+
+  @override
+  String get productStorageReqLabel => 'Storage requirements';
+
+  @override
+  String get productStorageReqHint => 'e.g. Dry place, refrigerated 4°C...';
+
+  @override
+  String get productDistRulesLabel => 'Distribution rules';
+
+  @override
+  String get productDistRulesHint => 'e.g. Dispatch in boxes of 12 units';
+
+  @override
+  String get productCurrencyLabel => 'Currency';
+
+  @override
+  String get productCurrencyBob => 'BOB (Bs.)';
+
+  @override
+  String get productCurrencyUsd => 'USD (\$)';
+
+  @override
+  String get productCurrencyEur => 'EUR (€)';
+
+  @override
+  String get productTaxLabel => 'Tax';
+
+  @override
+  String get productTaxNone => 'No tax';
+
+  @override
+  String get productTaxIva => 'VAT 13%';
+
+  @override
+  String get productTaxIt => 'IT 3%';
+
+  @override
+  String get productTechInfoLabel => 'Technical information';
+
+  @override
+  String get productTechInfoHint => 'Specifications, weight, dimensions...';
+
+  @override
+  String get productStatusLabel => 'Catalog status';
+
+  @override
+  String get productStatusActive => 'Active';
+
+  @override
+  String get productStatusInactive => 'Inactive';
+
+  @override
+  String get productCostInvalid =>
+      'Cost must be a valid amount with up to 2 decimals.';
+
+  @override
+  String get productPriceInvalid =>
+      'Price must be a valid amount with up to 6 decimals.';
+
+  @override
+  String get productPriceRequiredForLevels =>
+      'Enter the normal sale price to use price tiers.';
+
+  @override
+  String get productTierFromInvalid =>
+      'Each tier \'From\' must be a whole number greater than or equal to 2.';
+
+  @override
+  String get productTierFromDuplicate =>
+      'There cannot be tiers with the same \'From\'.';
+
+  @override
+  String get productTierPriceInvalid => 'Enter a valid price for each tier.';
+
+  @override
+  String get productQuickButtonQtyInvalid =>
+      'Each quick sale button quantity must be greater than 0.';
+
+  @override
+  String get productQuickButtonQtyDuplicate =>
+      'There cannot be quick sale buttons with the same quantity.';
+
+  @override
+  String get productStockLevelInvalid =>
+      'Stock levels must be whole numbers greater than or equal to 0.';
+
+  @override
+  String get productVariantPriceInvalid =>
+      'Variant price or cost is not valid.';
+
+  @override
+  String get productVariantStockInvalid =>
+      'Variant stock must be a whole number greater than or equal to 0.';
 }

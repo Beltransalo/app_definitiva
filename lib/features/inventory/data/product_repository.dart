@@ -58,6 +58,7 @@ class ProductFormData {
     required this.categorias,
     required this.proveedores,
     required this.posiciones,
+    this.rol = 'administrador',
   });
 
   final String empresaId;
@@ -66,6 +67,7 @@ class ProductFormData {
   final List<ProductCategory> categorias;
   final List<ProductSupplier> proveedores;
   final List<String> posiciones;
+  final String rol;
 }
 
 abstract class ProductRepository {
@@ -103,7 +105,7 @@ class SupabaseProductRepository implements ProductRepository {
       }
       final memberRow = await _client
           .from('miembros_empresa')
-          .select('empresa_id')
+          .select('empresa_id, rol')
           .eq('usuario_id', user.id)
           .eq('activo', true)
           .limit(1)
@@ -112,6 +114,7 @@ class SupabaseProductRepository implements ProductRepository {
       if (empresaId == null) {
         throw const ProductRepositoryException(ProductErrorKind.forbidden);
       }
+      final rol = (memberRow?['rol'] as String?) ?? 'administrador';
       final locationRow = await _client
           .from('ubicaciones')
           .select('id, nombre')
@@ -161,6 +164,7 @@ class SupabaseProductRepository implements ProductRepository {
             .map(ProductSupplier.fromMap)
             .toList(growable: true),
         posiciones: sortedPositions,
+        rol: rol,
       );
     } catch (error) {
       throw _toException(error);
