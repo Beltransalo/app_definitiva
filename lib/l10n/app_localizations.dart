@@ -1999,6 +1999,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ajusta el filtro o la búsqueda.'**
   String get inventoryEmptyMessage;
+
+  /// No description provided for @inventoryTableProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get inventoryTableProduct;
+
+  /// No description provided for @inventoryTableSku.
+  ///
+  /// In es, this message translates to:
+  /// **'SKU'**
+  String get inventoryTableSku;
+
+  /// No description provided for @inventoryTableBin.
+  ///
+  /// In es, this message translates to:
+  /// **'Bin'**
+  String get inventoryTableBin;
+
+  /// No description provided for @inventoryTableStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock'**
+  String get inventoryTableStock;
+
+  /// No description provided for @inventoryTableReserved.
+  ///
+  /// In es, this message translates to:
+  /// **'Reserv.'**
+  String get inventoryTableReserved;
+
+  /// No description provided for @inventoryTableCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo'**
+  String get inventoryTableCost;
+
+  /// No description provided for @inventoryTableUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad'**
+  String get inventoryTableUnit;
+
+  /// No description provided for @inventoryTableWholesale.
+  ///
+  /// In es, this message translates to:
+  /// **'Mayor'**
+  String get inventoryTableWholesale;
+
+  /// No description provided for @inventoryTableVolume.
+  ///
+  /// In es, this message translates to:
+  /// **'Volumen'**
+  String get inventoryTableVolume;
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,7 @@ import '../../company/data/company_repository.dart';
 import '../data/inventory_list.dart';
 import 'barcode_scanner_sheet.dart';
 import 'inventory_card.dart';
+import 'inventory_table.dart';
 import 'new_product_screen.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
@@ -29,6 +30,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   String _searchText = '';
   InventoryStatus? _statusFilter;
   String? _categoryFilter;
+  bool _showTable = false;
 
   bool get _canCreateProducts {
     final role = widget.membership.role.toLowerCase();
@@ -159,6 +161,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               child: NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
                   if (notification is ScrollUpdateNotification &&
+                      notification.metrics.axis == Axis.vertical &&
                       notification.metrics.pixels > 0) {
                     _collapseFab();
                   }
@@ -262,6 +265,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             icon: Icons.search_off,
             title: l10n.inventoryEmptyTitle,
             message: l10n.inventoryEmptyMessage,
+          )
+        else if (_showTable)
+          InventoryTable(
+            key: const Key('inventoryTable'),
+            items: items,
+            canViewCosts: inventory.puedeVerCostos,
+            currency: widget.membership.currency,
+            onComingSoon: _showComingSoon,
           )
         else
           for (final item in items)
@@ -466,15 +477,15 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 key: const Key('viewCardsButton'),
                 icon: Icons.grid_view,
                 tooltip: l10n.inventoryViewCards,
-                active: true,
-                onTap: () {},
+                active: !_showTable,
+                onTap: () => setState(() => _showTable = false),
               ),
               _ViewModeButton(
                 key: const Key('viewTableButton'),
                 icon: Icons.table_chart_outlined,
                 tooltip: l10n.inventoryViewTable,
-                active: false,
-                onTap: _showComingSoon,
+                active: _showTable,
+                onTap: () => setState(() => _showTable = true),
               ),
             ],
           ),
@@ -699,7 +710,7 @@ class _ViewModeButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: active ? colors.primary : Colors.transparent,
+        color: active ? colors.surface : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -710,7 +721,7 @@ class _ViewModeButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 20,
-              color: active ? colors.onPrimary : colors.onSurfaceVariant,
+              color: active ? colors.primary : colors.onSurfaceVariant,
             ),
           ),
         ),

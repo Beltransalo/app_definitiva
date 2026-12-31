@@ -8,6 +8,7 @@ import 'package:app_definitiva/features/inventory/data/product_photo_url.dart';
 import 'package:app_definitiva/features/inventory/presentation/barcode_scanner_sheet.dart';
 import 'package:app_definitiva/features/inventory/presentation/inventory_card.dart';
 import 'package:app_definitiva/features/inventory/presentation/inventory_screen.dart';
+import 'package:app_definitiva/features/inventory/presentation/inventory_table.dart';
 import 'package:app_definitiva/features/inventory/presentation/warehouse_screen.dart';
 import 'package:app_definitiva/l10n/app_localizations.dart';
 import 'package:app_definitiva/main.dart';
@@ -55,6 +56,20 @@ InventoryList _inventory({
             desde: 1,
             precioMicros: 12500000,
             etiqueta: 'Normal',
+          ),
+          CatalogPrice(
+            id: 'pr-1-mayor',
+            productoId: 'p-normal',
+            desde: 2,
+            precioMicros: 11000000,
+            etiqueta: 'Mayor',
+          ),
+          CatalogPrice(
+            id: 'pr-1-volumen',
+            productoId: 'p-normal',
+            desde: 3,
+            precioMicros: 10000000,
+            etiqueta: 'Volumen',
           ),
         ],
         costoCentavos: 500,
@@ -297,6 +312,192 @@ void main() {
     );
 
     expect(find.byType(InventoryCard), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+
+    await _disposeScreen(tester);
+  });
+
+  testWidgets('cambia entre tarjetas y tabla y marca el activo', (
+    tester,
+  ) async {
+    await _pumpInventory(tester, _inventory());
+
+    expect(find.byType(InventoryCard), findsNWidgets(3));
+    expect(find.byType(InventoryTable), findsNothing);
+    final cardsIcon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(const Key('viewCardsButton')),
+        matching: find.byType(Icon),
+      ),
+    );
+    expect(cardsIcon.color, AppTheme.light.colorScheme.primary);
+
+    await tester.tap(find.byKey(const Key('viewTableButton')));
+    await tester.pump();
+
+    expect(find.byType(InventoryTable), findsOneWidget);
+    expect(find.byType(InventoryCard), findsNothing);
+    final tableIcon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(const Key('viewTableButton')),
+        matching: find.byType(Icon),
+      ),
+    );
+    expect(tableIcon.color, AppTheme.light.colorScheme.primary);
+
+    await tester.tap(find.byKey(const Key('viewCardsButton')));
+    await tester.pump();
+
+    expect(find.byType(InventoryCard), findsNWidgets(3));
+    expect(find.byType(InventoryTable), findsNothing);
+
+    await _disposeScreen(tester);
+  });
+
+  testWidgets('tabla muestra columnas en orden, precios y color de stock', (
+    tester,
+  ) async {
+    await _pumpInventory(
+      tester,
+      _inventory(canViewCosts: true, totalCost: 5600),
+    );
+
+    await tester.tap(find.byKey(const Key('viewTableButton')));
+    await tester.pump();
+
+    const headers = [
+      'Producto',
+      'SKU',
+      'Bin',
+      'Stock',
+      'Reserv.',
+      'Costo',
+      'Unidad',
+      'Mayor',
+      'Volumen',
+    ];
+    for (final header in headers) {
+      expect(find.text(header), findsOneWidget);
+    }
+    final positions = headers
+        .map((header) => tester.getTopLeft(find.text(header)).dx)
+        .toList();
+    for (var i = 1; i < positions.length; i++) {
+      expect(positions[i], greaterThan(positions[i - 1]));
+    }
+
+    expect(find.text('Arroz'), findsOneWidget);
+    expect(find.text('ARR-1'), findsOneWidget);
+    expect(find.text('A1'), findsOneWidget);
+    expect(find.text('Bs. 5.00'), findsOneWidget);
+    expect(find.text('Bs. 12.50'), findsOneWidget);
+    expect(find.text('Bs. 11.00'), findsOneWidget);
+    expect(find.text('Bs. 10.00'), findsOneWidget);
+    expect(find.text('—'), findsWidgets);
+
+    final statusColors = AppTheme.light.extension<AppStatusColors>()!;
+    final normalStock = tester.widget<Text>(
+      find.byKey(const ValueKey('inventoryTableStock-p-normal')),
+    );
+    final lowStock = tester.widget<Text>(
+      find.byKey(const ValueKey('inventoryTableStock-p-low')),
+    );
+    final outStock = tester.widget<Text>(
+      find.byKey(const ValueKey('inventoryTableStock-p-out')),
+    );
+    expect(normalStock.style?.color, statusColors.success);
+    expect(lowStock.style?.color, statusColors.warning);
+    expect(outStock.style?.color, statusColors.error);
+
+    await _disposeScreen(tester);
+  });
+
+  testWidgets('tabla oculta la columna Costo sin permiso', (tester) async {
+    await _pumpInventory(tester, _inventory(canViewCosts: false));
+
+    await tester.tap(find.byKey(const Key('viewTableButton')));
+    await tester.pump();
+
+    expect(find.byType(InventoryTable), findsOneWidget);
+    expect(find.text('Costo'), findsNothing);
+    expect(find.text('Bs. 5.00'), findsNothing);
+    expect(find.text('Bs. 3.00'), findsNothing);
+    expect(find.text('Bs. 1.00'), findsNothing);
+    expect(find.text('Unidad'), findsOneWidget);
+
+    await _disposeScreen(tester);
+  });
+
+  testWidgets('el filtro y la búsqueda se aplican en la tabla', (tester) async {
+    await _pumpInventory(tester, _inventory());
+
+    await tester.tap(find.byKey(const Key('viewTableButton')));
+    await tester.pump();
+    expect(find.byType(InventoryTable), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('stat-out')));
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-out')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-normal')),
+      findsNothing,
+    );
+    expect(find.text('Agua'), findsOneWidget);
+    expect(find.text('Arroz'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('chip-all')));
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-normal')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-low')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-out')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('inventorySearchField')),
+      'cafe',
+    );
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-low')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-normal')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('inventoryTableRow-p-out')),
+      findsNothing,
+    );
+
+    await _disposeScreen(tester);
+  });
+
+  testWidgets('tabla no desborda a 360 px y tiene scroll horizontal', (
+    tester,
+  ) async {
+    await _pumpInventory(
+      tester,
+      _inventory(canViewCosts: true, totalCost: 5600),
+      size: const Size(360, 3000),
+    );
+
+    await tester.tap(find.byKey(const Key('viewTableButton')));
+    await tester.pump();
+
+    expect(find.byType(InventoryTable), findsOneWidget);
+    expect(find.byKey(const Key('inventoryTableScroll')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await _disposeScreen(tester);

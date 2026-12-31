@@ -1021,4 +1021,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryEmptyMessage => 'Ajusta el filtro o la búsqueda.';
+
+  @override
+  String get inventoryTableProduct => 'Producto';
+
+  @override
+  String get inventoryTableSku => 'SKU';
+
+  @override
+  String get inventoryTableBin => 'Bin';
+
+  @override
+  String get inventoryTableStock => 'Stock';
+
+  @override
+  String get inventoryTableReserved => 'Reserv.';
+
+  @override
+  String get inventoryTableCost => 'Costo';
+
+  @override
+  String get inventoryTableUnit => 'Unidad';
+
+  @override
+  String get inventoryTableWholesale => 'Mayor';
+
+  @override
+  String get inventoryTableVolume => 'Volumen';
 }

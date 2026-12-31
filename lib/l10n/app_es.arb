@@ -367,5 +367,14 @@
   "inventoryEdit": "Editar",
   "inventoryAdjust": "Ajustar",
   "inventoryEmptyTitle": "Sin resultados",
-  "inventoryEmptyMessage": "Ajusta el filtro o la búsqueda."
+  "inventoryEmptyMessage": "Ajusta el filtro o la búsqueda.",
+  "inventoryTableProduct": "Producto",
+  "inventoryTableSku": "SKU",
+  "inventoryTableBin": "Bin",
+  "inventoryTableStock": "Stock",
+  "inventoryTableReserved": "Reserv.",
+  "inventoryTableCost": "Costo",
+  "inventoryTableUnit": "Unidad",
+  "inventoryTableWholesale": "Mayor",
+  "inventoryTableVolume": "Volumen"
 }
