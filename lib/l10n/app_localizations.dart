@@ -667,6 +667,492 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get navSignOut;
+
+  /// No description provided for @inventoryNewInStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo en Tienda'**
+  String get inventoryNewInStore;
+
+  /// No description provided for @inventoryNewInWarehouse.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo en Almacén'**
+  String get inventoryNewInWarehouse;
+
+  /// No description provided for @productNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto'**
+  String get productNewTitle;
+
+  /// No description provided for @productCatalogSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo general · {location}'**
+  String productCatalogSubtitle(String location);
+
+  /// No description provided for @productCreateNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear nuevo'**
+  String get productCreateNew;
+
+  /// No description provided for @productAddExisting.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar existente'**
+  String get productAddExisting;
+
+  /// No description provided for @productTabGeneralStock.
+  ///
+  /// In es, this message translates to:
+  /// **'General y Stock'**
+  String get productTabGeneralStock;
+
+  /// No description provided for @productTabPricesPos.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios y POS'**
+  String get productTabPricesPos;
+
+  /// No description provided for @productTabCostControl.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo y Control'**
+  String get productTabCostControl;
+
+  /// No description provided for @productTabAdvanced.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanzado'**
+  String get productTabAdvanced;
+
+  /// No description provided for @productIdentityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Identidad del producto'**
+  String get productIdentityTitle;
+
+  /// No description provided for @productRequiredBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Obligatorio'**
+  String get productRequiredBadge;
+
+  /// No description provided for @productPhotoAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Foto'**
+  String get productPhotoAdd;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del producto *'**
+  String get productNameLabel;
+
+  /// No description provided for @productNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre del producto.'**
+  String get productNameRequired;
+
+  /// No description provided for @productSkuLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'SKU / Código interno *'**
+  String get productSkuLabel;
+
+  /// No description provided for @productSkuRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el SKU.'**
+  String get productSkuRequired;
+
+  /// No description provided for @productAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Auto'**
+  String get productAuto;
+
+  /// No description provided for @productBarcodesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de barras (opcional)'**
+  String get productBarcodesLabel;
+
+  /// No description provided for @productBarcodesAssociated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} asociado(s)'**
+  String productBarcodesAssociated(int count);
+
+  /// No description provided for @productBarcodeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear o escribir código...'**
+  String get productBarcodeHint;
+
+  /// No description provided for @productCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Cámara'**
+  String get productCamera;
+
+  /// No description provided for @productGenerateBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar código'**
+  String get productGenerateBarcode;
+
+  /// No description provided for @productAddBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Asociar código'**
+  String get productAddBarcode;
+
+  /// No description provided for @productRemoveBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar código'**
+  String get productRemoveBarcode;
+
+  /// No description provided for @productBarcodeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código de barras debe tener entre 8 y 14 dígitos.'**
+  String get productBarcodeInvalid;
+
+  /// No description provided for @productBarcodeDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese código ya está agregado.'**
+  String get productBarcodeDuplicate;
+
+  /// No description provided for @productCategoryLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get productCategoryLabel;
+
+  /// No description provided for @productSubcategoryLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Subcategoría'**
+  String get productSubcategoryLabel;
+
+  /// No description provided for @productNoCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get productNoCategory;
+
+  /// No description provided for @productNoSubcategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin subcategoría'**
+  String get productNoSubcategory;
+
+  /// No description provided for @productAddCategoryTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear categoría'**
+  String get productAddCategoryTooltip;
+
+  /// No description provided for @productAddSubcategoryTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear subcategoría'**
+  String get productAddSubcategoryTooltip;
+
+  /// No description provided for @productNewCategoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get productNewCategoryTitle;
+
+  /// No description provided for @productNewSubcategoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva subcategoría'**
+  String get productNewSubcategoryTitle;
+
+  /// No description provided for @productCategoryNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get productCategoryNameLabel;
+
+  /// No description provided for @productCategoryNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre.'**
+  String get productCategoryNameRequired;
+
+  /// No description provided for @productSelectCategoryFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona una categoría primero.'**
+  String get productSelectCategoryFirst;
+
+  /// No description provided for @productSupplierLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get productSupplierLabel;
+
+  /// No description provided for @productNoSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin proveedor'**
+  String get productNoSupplier;
+
+  /// No description provided for @productBrandLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca'**
+  String get productBrandLabel;
+
+  /// No description provided for @productBrandHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Fino'**
+  String get productBrandHint;
+
+  /// No description provided for @productTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de producto'**
+  String get productTypeLabel;
+
+  /// No description provided for @productTypePhysical.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto físico'**
+  String get productTypePhysical;
+
+  /// No description provided for @productTypeRawMaterial.
+  ///
+  /// In es, this message translates to:
+  /// **'Materia prima'**
+  String get productTypeRawMaterial;
+
+  /// No description provided for @productTypeConsumable.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumible'**
+  String get productTypeConsumable;
+
+  /// No description provided for @productTypeService.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicio'**
+  String get productTypeService;
+
+  /// No description provided for @productUnitLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad de medida'**
+  String get productUnitLabel;
+
+  /// No description provided for @productUnitUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad'**
+  String get productUnitUnit;
+
+  /// No description provided for @productUnitBox.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get productUnitBox;
+
+  /// No description provided for @productUnitPack.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete'**
+  String get productUnitPack;
+
+  /// No description provided for @productUnitKg.
+  ///
+  /// In es, this message translates to:
+  /// **'Kilogramo'**
+  String get productUnitKg;
+
+  /// No description provided for @productUnitLiter.
+  ///
+  /// In es, this message translates to:
+  /// **'Litro'**
+  String get productUnitLiter;
+
+  /// No description provided for @productUnitMeter.
+  ///
+  /// In es, this message translates to:
+  /// **'Metro'**
+  String get productUnitMeter;
+
+  /// No description provided for @productDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get productDescriptionLabel;
+
+  /// No description provided for @productDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción breve, empaque o notas (opcional)...'**
+  String get productDescriptionHint;
+
+  /// No description provided for @productStockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock · {location}'**
+  String productStockTitle(String location);
+
+  /// No description provided for @productPositionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición'**
+  String get productPositionLabel;
+
+  /// No description provided for @productPositionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir o escribir posición'**
+  String get productPositionHint;
+
+  /// No description provided for @productChoosePosition.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir posición existente'**
+  String get productChoosePosition;
+
+  /// No description provided for @productQuantityLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad'**
+  String get productQuantityLabel;
+
+  /// No description provided for @productSummaryPhysical.
+  ///
+  /// In es, this message translates to:
+  /// **'Físico'**
+  String get productSummaryPhysical;
+
+  /// No description provided for @productSummaryReserve.
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva'**
+  String get productSummaryReserve;
+
+  /// No description provided for @productSummaryCommitted.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprom.'**
+  String get productSummaryCommitted;
+
+  /// No description provided for @productSummaryAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get productSummaryAvailable;
+
+  /// No description provided for @productServiceNoStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Los servicios no requieren inventario físico ni ubicaciones.'**
+  String get productServiceNoStock;
+
+  /// No description provided for @productSaveAnotherTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y crear otro producto'**
+  String get productSaveAnotherTitle;
+
+  /// No description provided for @productSaveAnotherSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige cómo iniciar el siguiente registro'**
+  String get productSaveAnotherSubtitle;
+
+  /// No description provided for @productSaveSameData.
+  ///
+  /// In es, this message translates to:
+  /// **'Con los mismos datos'**
+  String get productSaveSameData;
+
+  /// No description provided for @productSaveSameDataHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantiene categoría, precios y stock; solo cambias nombre, SKU y foto'**
+  String get productSaveSameDataHint;
+
+  /// No description provided for @productSaveBlank.
+  ///
+  /// In es, this message translates to:
+  /// **'En blanco (desde cero)'**
+  String get productSaveBlank;
+
+  /// No description provided for @productSaveBlankHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda el actual y limpia todos los campos'**
+  String get productSaveBlankHint;
+
+  /// No description provided for @productSaveAnotherButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y otro'**
+  String get productSaveAnotherButton;
+
+  /// No description provided for @productSaveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar producto'**
+  String get productSaveButton;
+
+  /// No description provided for @productSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto creado en {location}'**
+  String productSaved(String location);
+
+  /// No description provided for @productErrorDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'El SKU o código de barras ya está registrado.'**
+  String get productErrorDuplicate;
+
+  /// No description provided for @productErrorForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para registrar productos.'**
+  String get productErrorForbidden;
+
+  /// No description provided for @productErrorOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e inténtalo de nuevo.'**
+  String get productErrorOffline;
+
+  /// No description provided for @productErrorGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el producto. Inténtalo de nuevo.'**
+  String get productErrorGeneric;
+
+  /// No description provided for @productLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los datos del producto.'**
+  String get productLoadError;
+
+  /// No description provided for @productStockInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La cantidad debe ser un número entero mayor o igual a 0.'**
+  String get productStockInvalid;
 }
 
 class _AppLocalizationsDelegate

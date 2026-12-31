@@ -6,6 +6,7 @@ import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../catalog/data/catalog_sync.dart';
+import '../../inventory/presentation/inventory_screen.dart';
 import '../data/company_repository.dart';
 import 'bottom_nav_bar.dart';
 import 'side_menu.dart';
@@ -143,11 +144,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         index: _tabIndex,
                         children: [
                           for (final tab in HomeTab.values)
-                            EmptyView(
-                              icon: homeTabIcon(tab),
-                              title: homeTabLabel(l10n, tab),
-                              message: l10n.navComingSoon,
-                            ),
+                            if (tab == HomeTab.inventory)
+                              InventoryScreen(membership: membership)
+                            else
+                              EmptyView(
+                                icon: homeTabIcon(tab),
+                                title: homeTabLabel(l10n, tab),
+                                message: l10n.navComingSoon,
+                              ),
                         ],
                       ),
                       bottomNavigationBar: BottomNavBar(

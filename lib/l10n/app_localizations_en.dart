@@ -306,4 +306,264 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSignOut => 'Sign out';
+
+  @override
+  String get inventoryNewInStore => 'New in Store';
+
+  @override
+  String get inventoryNewInWarehouse => 'New in Warehouse';
+
+  @override
+  String get productNewTitle => 'New product';
+
+  @override
+  String productCatalogSubtitle(String location) {
+    return 'General catalog · $location';
+  }
+
+  @override
+  String get productCreateNew => 'Create new';
+
+  @override
+  String get productAddExisting => 'Add existing';
+
+  @override
+  String get productTabGeneralStock => 'General & Stock';
+
+  @override
+  String get productTabPricesPos => 'Prices & POS';
+
+  @override
+  String get productTabCostControl => 'Cost & Control';
+
+  @override
+  String get productTabAdvanced => 'Advanced';
+
+  @override
+  String get productIdentityTitle => 'Product identity';
+
+  @override
+  String get productRequiredBadge => 'Required';
+
+  @override
+  String get productPhotoAdd => '+ Photo';
+
+  @override
+  String get productNameLabel => 'Product name *';
+
+  @override
+  String get productNameRequired => 'Enter the product name.';
+
+  @override
+  String get productSkuLabel => 'SKU / Internal code *';
+
+  @override
+  String get productSkuRequired => 'Enter the SKU.';
+
+  @override
+  String get productAuto => 'Auto';
+
+  @override
+  String get productBarcodesLabel => 'Barcode (optional)';
+
+  @override
+  String productBarcodesAssociated(int count) {
+    return '$count linked';
+  }
+
+  @override
+  String get productBarcodeHint => 'Scan or type a code...';
+
+  @override
+  String get productCamera => 'Camera';
+
+  @override
+  String get productGenerateBarcode => 'Generate code';
+
+  @override
+  String get productAddBarcode => 'Link code';
+
+  @override
+  String get productRemoveBarcode => 'Remove code';
+
+  @override
+  String get productBarcodeInvalid => 'Barcode must be 8 to 14 digits.';
+
+  @override
+  String get productBarcodeDuplicate => 'That code is already added.';
+
+  @override
+  String get productCategoryLabel => 'Category';
+
+  @override
+  String get productSubcategoryLabel => 'Subcategory';
+
+  @override
+  String get productNoCategory => 'No category';
+
+  @override
+  String get productNoSubcategory => 'No subcategory';
+
+  @override
+  String get productAddCategoryTooltip => 'Create category';
+
+  @override
+  String get productAddSubcategoryTooltip => 'Create subcategory';
+
+  @override
+  String get productNewCategoryTitle => 'New category';
+
+  @override
+  String get productNewSubcategoryTitle => 'New subcategory';
+
+  @override
+  String get productCategoryNameLabel => 'Name';
+
+  @override
+  String get productCategoryNameRequired => 'Enter a name.';
+
+  @override
+  String get productSelectCategoryFirst => 'Select a category first.';
+
+  @override
+  String get productSupplierLabel => 'Supplier';
+
+  @override
+  String get productNoSupplier => 'No supplier';
+
+  @override
+  String get productBrandLabel => 'Brand';
+
+  @override
+  String get productBrandHint => 'e.g. Fino';
+
+  @override
+  String get productTypeLabel => 'Product type';
+
+  @override
+  String get productTypePhysical => 'Physical product';
+
+  @override
+  String get productTypeRawMaterial => 'Raw material';
+
+  @override
+  String get productTypeConsumable => 'Consumable';
+
+  @override
+  String get productTypeService => 'Service';
+
+  @override
+  String get productUnitLabel => 'Unit of measure';
+
+  @override
+  String get productUnitUnit => 'Unit';
+
+  @override
+  String get productUnitBox => 'Box';
+
+  @override
+  String get productUnitPack => 'Pack';
+
+  @override
+  String get productUnitKg => 'Kilogram';
+
+  @override
+  String get productUnitLiter => 'Liter';
+
+  @override
+  String get productUnitMeter => 'Meter';
+
+  @override
+  String get productDescriptionLabel => 'Description';
+
+  @override
+  String get productDescriptionHint =>
+      'Short description, packaging or notes (optional)...';
+
+  @override
+  String productStockTitle(String location) {
+    return 'Stock · $location';
+  }
+
+  @override
+  String get productPositionLabel => 'Position';
+
+  @override
+  String get productPositionHint => 'Choose or type a position';
+
+  @override
+  String get productChoosePosition => 'Choose existing position';
+
+  @override
+  String get productQuantityLabel => 'Quantity';
+
+  @override
+  String get productSummaryPhysical => 'Physical';
+
+  @override
+  String get productSummaryReserve => 'Reserved';
+
+  @override
+  String get productSummaryCommitted => 'Committed';
+
+  @override
+  String get productSummaryAvailable => 'Available';
+
+  @override
+  String get productServiceNoStock =>
+      'Services do not require physical inventory or locations.';
+
+  @override
+  String get productSaveAnotherTitle => 'Save and create another product';
+
+  @override
+  String get productSaveAnotherSubtitle =>
+      'Choose how to start the next record';
+
+  @override
+  String get productSaveSameData => 'With the same data';
+
+  @override
+  String get productSaveSameDataHint =>
+      'Keeps category, prices and stock; only change name, SKU and photo';
+
+  @override
+  String get productSaveBlank => 'Blank (from scratch)';
+
+  @override
+  String get productSaveBlankHint =>
+      'Saves the current one and clears all fields';
+
+  @override
+  String get productSaveAnotherButton => 'Save & another';
+
+  @override
+  String get productSaveButton => 'Save product';
+
+  @override
+  String productSaved(String location) {
+    return 'Product created in $location';
+  }
+
+  @override
+  String get productErrorDuplicate =>
+      'The SKU or barcode is already registered.';
+
+  @override
+  String get productErrorForbidden =>
+      'You do not have permission to register products.';
+
+  @override
+  String get productErrorOffline =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get productErrorGeneric => 'Could not save the product. Try again.';
+
+  @override
+  String get productLoadError => 'Could not load product data.';
+
+  @override
+  String get productStockInvalid =>
+      'Quantity must be a whole number greater than or equal to 0.';
 }

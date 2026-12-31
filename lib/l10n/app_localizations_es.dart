@@ -306,4 +306,267 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navSignOut => 'Cerrar sesión';
+
+  @override
+  String get inventoryNewInStore => 'Nuevo en Tienda';
+
+  @override
+  String get inventoryNewInWarehouse => 'Nuevo en Almacén';
+
+  @override
+  String get productNewTitle => 'Nuevo producto';
+
+  @override
+  String productCatalogSubtitle(String location) {
+    return 'Catálogo general · $location';
+  }
+
+  @override
+  String get productCreateNew => 'Crear nuevo';
+
+  @override
+  String get productAddExisting => 'Agregar existente';
+
+  @override
+  String get productTabGeneralStock => 'General y Stock';
+
+  @override
+  String get productTabPricesPos => 'Precios y POS';
+
+  @override
+  String get productTabCostControl => 'Costo y Control';
+
+  @override
+  String get productTabAdvanced => 'Avanzado';
+
+  @override
+  String get productIdentityTitle => 'Identidad del producto';
+
+  @override
+  String get productRequiredBadge => 'Obligatorio';
+
+  @override
+  String get productPhotoAdd => '+ Foto';
+
+  @override
+  String get productNameLabel => 'Nombre del producto *';
+
+  @override
+  String get productNameRequired => 'Ingresa el nombre del producto.';
+
+  @override
+  String get productSkuLabel => 'SKU / Código interno *';
+
+  @override
+  String get productSkuRequired => 'Ingresa el SKU.';
+
+  @override
+  String get productAuto => 'Auto';
+
+  @override
+  String get productBarcodesLabel => 'Código de barras (opcional)';
+
+  @override
+  String productBarcodesAssociated(int count) {
+    return '$count asociado(s)';
+  }
+
+  @override
+  String get productBarcodeHint => 'Escanear o escribir código...';
+
+  @override
+  String get productCamera => 'Cámara';
+
+  @override
+  String get productGenerateBarcode => 'Generar código';
+
+  @override
+  String get productAddBarcode => 'Asociar código';
+
+  @override
+  String get productRemoveBarcode => 'Quitar código';
+
+  @override
+  String get productBarcodeInvalid =>
+      'El código de barras debe tener entre 8 y 14 dígitos.';
+
+  @override
+  String get productBarcodeDuplicate => 'Ese código ya está agregado.';
+
+  @override
+  String get productCategoryLabel => 'Categoría';
+
+  @override
+  String get productSubcategoryLabel => 'Subcategoría';
+
+  @override
+  String get productNoCategory => 'Sin categoría';
+
+  @override
+  String get productNoSubcategory => 'Sin subcategoría';
+
+  @override
+  String get productAddCategoryTooltip => 'Crear categoría';
+
+  @override
+  String get productAddSubcategoryTooltip => 'Crear subcategoría';
+
+  @override
+  String get productNewCategoryTitle => 'Nueva categoría';
+
+  @override
+  String get productNewSubcategoryTitle => 'Nueva subcategoría';
+
+  @override
+  String get productCategoryNameLabel => 'Nombre';
+
+  @override
+  String get productCategoryNameRequired => 'Ingresa el nombre.';
+
+  @override
+  String get productSelectCategoryFirst => 'Selecciona una categoría primero.';
+
+  @override
+  String get productSupplierLabel => 'Proveedor';
+
+  @override
+  String get productNoSupplier => 'Sin proveedor';
+
+  @override
+  String get productBrandLabel => 'Marca';
+
+  @override
+  String get productBrandHint => 'Ej: Fino';
+
+  @override
+  String get productTypeLabel => 'Tipo de producto';
+
+  @override
+  String get productTypePhysical => 'Producto físico';
+
+  @override
+  String get productTypeRawMaterial => 'Materia prima';
+
+  @override
+  String get productTypeConsumable => 'Consumible';
+
+  @override
+  String get productTypeService => 'Servicio';
+
+  @override
+  String get productUnitLabel => 'Unidad de medida';
+
+  @override
+  String get productUnitUnit => 'Unidad';
+
+  @override
+  String get productUnitBox => 'Caja';
+
+  @override
+  String get productUnitPack => 'Paquete';
+
+  @override
+  String get productUnitKg => 'Kilogramo';
+
+  @override
+  String get productUnitLiter => 'Litro';
+
+  @override
+  String get productUnitMeter => 'Metro';
+
+  @override
+  String get productDescriptionLabel => 'Descripción';
+
+  @override
+  String get productDescriptionHint =>
+      'Descripción breve, empaque o notas (opcional)...';
+
+  @override
+  String productStockTitle(String location) {
+    return 'Stock · $location';
+  }
+
+  @override
+  String get productPositionLabel => 'Posición';
+
+  @override
+  String get productPositionHint => 'Elegir o escribir posición';
+
+  @override
+  String get productChoosePosition => 'Elegir posición existente';
+
+  @override
+  String get productQuantityLabel => 'Cantidad';
+
+  @override
+  String get productSummaryPhysical => 'Físico';
+
+  @override
+  String get productSummaryReserve => 'Reserva';
+
+  @override
+  String get productSummaryCommitted => 'Comprom.';
+
+  @override
+  String get productSummaryAvailable => 'Disponible';
+
+  @override
+  String get productServiceNoStock =>
+      'Los servicios no requieren inventario físico ni ubicaciones.';
+
+  @override
+  String get productSaveAnotherTitle => 'Guardar y crear otro producto';
+
+  @override
+  String get productSaveAnotherSubtitle =>
+      'Elige cómo iniciar el siguiente registro';
+
+  @override
+  String get productSaveSameData => 'Con los mismos datos';
+
+  @override
+  String get productSaveSameDataHint =>
+      'Mantiene categoría, precios y stock; solo cambias nombre, SKU y foto';
+
+  @override
+  String get productSaveBlank => 'En blanco (desde cero)';
+
+  @override
+  String get productSaveBlankHint =>
+      'Guarda el actual y limpia todos los campos';
+
+  @override
+  String get productSaveAnotherButton => 'Guardar y otro';
+
+  @override
+  String get productSaveButton => 'Guardar producto';
+
+  @override
+  String productSaved(String location) {
+    return 'Producto creado en $location';
+  }
+
+  @override
+  String get productErrorDuplicate =>
+      'El SKU o código de barras ya está registrado.';
+
+  @override
+  String get productErrorForbidden =>
+      'No tienes permiso para registrar productos.';
+
+  @override
+  String get productErrorOffline =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+
+  @override
+  String get productErrorGeneric =>
+      'No se pudo guardar el producto. Inténtalo de nuevo.';
+
+  @override
+  String get productLoadError =>
+      'No se pudieron cargar los datos del producto.';
+
+  @override
+  String get productStockInvalid =>
+      'La cantidad debe ser un número entero mayor o igual a 0.';
 }

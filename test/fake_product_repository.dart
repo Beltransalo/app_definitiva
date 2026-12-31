@@ -1,0 +1,130 @@
+import 'package:app_definitiva/features/inventory/data/product_repository.dart';
+
+class FakeProductRepository implements ProductRepository {
+  FakeProductRepository({
+    Map<String, String>? locationNames,
+    List<ProductCategory>? categories,
+    List<ProductSupplier>? suppliers,
+    Map<String, List<String>>? positions,
+    this.generateBarcodeResult = '7771234567890',
+  }) : locationNames =
+           locationNames ??
+           const {
+             'tienda': 'Tienda Central',
+             'almacen': 'Almacén principal',
+           },
+       categories =
+           categories ??
+           const [
+             ProductCategory(id: 'cat-1', nombre: 'Alimentos'),
+             ProductCategory(id: 'cat-2', nombre: 'Bebidas'),
+             ProductCategory(
+               id: 'sub-1',
+               nombre: 'Panadería',
+               categoriaPadreId: 'cat-1',
+             ),
+           ],
+       suppliers =
+           suppliers ??
+           const [
+             ProductSupplier(id: 'sup-1', nombre: 'Distribuidora Andina'),
+           ],
+       positions =
+           positions ??
+           const {
+             'tienda': ['Estante A', 'Mostrador'],
+             'almacen': ['Pasillo 1'],
+           };
+
+  final Map<String, String> locationNames;
+  List<ProductCategory> categories;
+  final List<ProductSupplier> suppliers;
+  final Map<String, List<String>> positions;
+  String generateBarcodeResult;
+
+  Object? loadError;
+  Object? saveError;
+  Object? createCategoryError;
+  Object? generateBarcodeError;
+
+  final List<String> calls = [];
+  final List<Map<String, dynamic>> saveCalls = [];
+  final List<Map<String, dynamic>> savedProducts = [];
+  String? lastEmpresaId;
+  String? lastUbicacionId;
+  String? lastOperacionId;
+  int _categoryCounter = 0;
+
+  @override
+  Future<ProductFormData> loadFormData({
+    required String tipoUbicacion,
+  }) async {
+    calls.add('loadFormData:$tipoUbicacion');
+    if (loadError != null) {
+      throw loadError!;
+    }
+    return ProductFormData(
+      empresaId: 'empresa-1',
+      ubicacionId: tipoUbicacion == 'almacen'
+          ? 'ubicacion-almacen'
+          : 'ubicacion-tienda',
+      ubicacionNombre:
+          locationNames[tipoUbicacion] ?? 'Ubicación de prueba',
+      categorias: List<ProductCategory>.from(categories),
+      proveedores: List<ProductSupplier>.from(suppliers),
+      posiciones: List<String>.from(positions[tipoUbicacion] ?? const []),
+    );
+  }
+
+  @override
+  Future<String> generateBarcode({required String empresaId}) async {
+    calls.add('generateBarcode');
+    if (generateBarcodeError != null) {
+      throw generateBarcodeError!;
+    }
+    return generateBarcodeResult;
+  }
+
+  @override
+  Future<ProductCategory> createCategory({
+    required String empresaId,
+    required String nombre,
+    String? categoriaPadreId,
+  }) async {
+    calls.add('createCategory:${categoriaPadreId ?? 'root'}:$nombre');
+    if (createCategoryError != null) {
+      throw createCategoryError!;
+    }
+    _categoryCounter++;
+    final category = ProductCategory(
+      id: 'cat-new-$_categoryCounter',
+      nombre: nombre,
+      categoriaPadreId: categoriaPadreId,
+    );
+    categories = [...categories, category];
+    return category;
+  }
+
+  @override
+  Future<void> saveProduct({
+    required String empresaId,
+    required String ubicacionId,
+    required String operacionId,
+    required Map<String, dynamic> product,
+  }) async {
+    calls.add('saveProduct');
+    lastEmpresaId = empresaId;
+    lastUbicacionId = ubicacionId;
+    lastOperacionId = operacionId;
+    saveCalls.add({
+      'empresaId': empresaId,
+      'ubicacionId': ubicacionId,
+      'operacionId': operacionId,
+      'product': Map<String, dynamic>.from(product),
+    });
+    if (saveError != null) {
+      throw saveError!;
+    }
+    savedProducts.add(Map<String, dynamic>.from(product));
+  }
+}

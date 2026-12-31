@@ -79,6 +79,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('almacenero ve botones de nuevo producto en Inventario', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(signedIn: true);
+    addTearDown(auth.dispose);
+    final company =
+        FakeCompanyRepository(membership: _membership('almacenero'));
+
+    await tester.pumpWidget(_app(auth, company));
+    await _pumpRoute(tester);
+    final l10n = _l10n(tester);
+
+    expect(find.text(l10n.inventoryNewInStore), findsOneWidget);
+    expect(find.text(l10n.inventoryNewInWarehouse), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tocar Catálogo cambia el título', (tester) async {
     final auth = FakeAuthRepository(signedIn: true);
     addTearDown(auth.dispose);
