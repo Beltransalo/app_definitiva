@@ -488,6 +488,106 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  Future<CatalogData?> readCatalog(String userId) async {
+    final syncInfo = await (select(catalogSyncInfo)
+          ..where((table) => table.userId.equals(userId)))
+        .getSingleOrNull();
+    if (syncInfo == null) {
+      return null;
+    }
+    final ubicacionRows = await select(ubicaciones).get();
+    final categoriaRows = await select(categorias).get();
+    final productoRows = await select(productos).get();
+    final precioRows = await select(productoPrecios).get();
+    final stockRows = await select(stock).get();
+    final configRows = await select(productoUbicacionConfig).get();
+    final posicionRows = await select(productoPosiciones).get();
+    final codigoRows = await select(productoCodigos).get();
+
+    return CatalogData(
+      ubicaciones: [
+        for (final row in ubicacionRows)
+          CatalogLocation(
+            id: row.id,
+            nombre: row.nombre,
+            tipo: row.tipo,
+            activa: row.activa,
+          ),
+      ],
+      categorias: [
+        for (final row in categoriaRows)
+          CatalogCategory(
+            id: row.id,
+            categoriaPadreId: row.categoriaPadreId,
+            nombre: row.nombre,
+            activa: row.activa,
+          ),
+      ],
+      productos: [
+        for (final row in productoRows)
+          CatalogProduct(
+            id: row.id,
+            nombre: row.nombre,
+            sku: row.sku,
+            codigoBarras: row.codigoBarras,
+            categoriaId: row.categoriaId,
+            subcategoriaId: row.subcategoriaId,
+            unidadMedida: row.unidadMedida,
+            marca: row.marca,
+            stockMinimo: row.stockMinimo,
+            fotoRuta: row.fotoRuta,
+            activo: row.activo,
+            busqueda: row.busqueda,
+          ),
+      ],
+      precios: [
+        for (final row in precioRows)
+          CatalogPrice(
+            id: row.id,
+            productoId: row.productoId,
+            desde: row.desde,
+            precioMicros: row.precioMicros,
+            etiqueta: row.etiqueta,
+          ),
+      ],
+      stock: [
+        for (final row in stockRows)
+          CatalogStock(
+            productoId: row.productoId,
+            ubicacionId: row.ubicacionId,
+            cantidad: row.cantidad,
+          ),
+      ],
+      configs: [
+        for (final row in configRows)
+          CatalogProductConfig(
+            productoId: row.productoId,
+            ubicacionId: row.ubicacionId,
+            stockMinimo: row.stockMinimo,
+            stockMaximo: row.stockMaximo,
+            stockObjetivo: row.stockObjetivo,
+            puntoReposicion: row.puntoReposicion,
+          ),
+      ],
+      posiciones: [
+        for (final row in posicionRows)
+          CatalogPosition(
+            id: row.id,
+            productoId: row.productoId,
+            ubicacionId: row.ubicacionId,
+            posicion: row.posicion,
+          ),
+      ],
+      codigos: [
+        for (final row in codigoRows)
+          CatalogProductCode(
+            productoId: row.productoId,
+            codigo: row.codigo,
+          ),
+      ],
+    );
+  }
+
   Future<List<ProductSearchResult>> searchProducts(
     String userId,
     String texto,
