@@ -1122,4 +1122,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String warehouseStockMinimum(int count, int minimum) {
     return '$count / mín. $minimum uds';
   }
+
+  @override
+  String get warehouseAddButton => '+ Almacén';
+
+  @override
+  String get warehouseRegisterTitle => 'Registrar almacén';
+
+  @override
+  String get warehouseNameHint => 'Ej: Depósito Sur';
+
+  @override
+  String get warehouseSaveButton => 'Guardar almacén';
+
+  @override
+  String get warehouseCreated => 'Almacén creado';
+
+  @override
+  String get warehouseErrorDuplicate => 'Ya existe un almacén con ese nombre';
+
+  @override
+  String get warehouseErrorInvalidName =>
+      'El nombre debe tener entre 1 y 80 caracteres';
+
+  @override
+  String get warehouseErrorForbidden =>
+      'No tienes permiso para crear almacenes';
+
+  @override
+  String get warehouseErrorOffline =>
+      'Necesitas internet para crear un almacén';
+
+  @override
+  String get warehouseErrorUnknown =>
+      'No se pudo crear el almacén. Inténtalo de nuevo.';
+
+  @override
+  String get warehouseStatSkusHint => 'En almacén';
 }

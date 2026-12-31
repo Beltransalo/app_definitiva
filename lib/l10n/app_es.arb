@@ -427,5 +427,16 @@
       "count": { "type": "int" },
       "minimum": { "type": "int" }
     }
-  }
+  },
+  "warehouseAddButton": "+ Almacén",
+  "warehouseRegisterTitle": "Registrar almacén",
+  "warehouseNameHint": "Ej: Depósito Sur",
+  "warehouseSaveButton": "Guardar almacén",
+  "warehouseCreated": "Almacén creado",
+  "warehouseErrorDuplicate": "Ya existe un almacén con ese nombre",
+  "warehouseErrorInvalidName": "El nombre debe tener entre 1 y 80 caracteres",
+  "warehouseErrorForbidden": "No tienes permiso para crear almacenes",
+  "warehouseErrorOffline": "Necesitas internet para crear un almacén",
+  "warehouseErrorUnknown": "No se pudo crear el almacén. Inténtalo de nuevo.",
+  "warehouseStatSkusHint": "En almacén"
 }

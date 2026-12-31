@@ -1118,4 +1118,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String warehouseStockMinimum(int count, int minimum) {
     return '$count / min. $minimum units';
   }
+
+  @override
+  String get warehouseAddButton => '+ Warehouse';
+
+  @override
+  String get warehouseRegisterTitle => 'Register warehouse';
+
+  @override
+  String get warehouseNameHint => 'e.g. South Depot';
+
+  @override
+  String get warehouseSaveButton => 'Save warehouse';
+
+  @override
+  String get warehouseCreated => 'Warehouse created';
+
+  @override
+  String get warehouseErrorDuplicate =>
+      'A warehouse with that name already exists';
+
+  @override
+  String get warehouseErrorInvalidName =>
+      'Name must be between 1 and 80 characters';
+
+  @override
+  String get warehouseErrorForbidden =>
+      'You do not have permission to create warehouses';
+
+  @override
+  String get warehouseErrorOffline =>
+      'You need an internet connection to create a warehouse';
+
+  @override
+  String get warehouseErrorUnknown =>
+      'Could not create the warehouse. Please try again.';
+
+  @override
+  String get warehouseStatSkusHint => 'In warehouse';
 }

@@ -2149,6 +2149,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count} / mín. {minimum} uds'**
   String warehouseStockMinimum(int count, int minimum);
+
+  /// No description provided for @warehouseAddButton.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Almacén'**
+  String get warehouseAddButton;
+
+  /// No description provided for @warehouseRegisterTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar almacén'**
+  String get warehouseRegisterTitle;
+
+  /// No description provided for @warehouseNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Depósito Sur'**
+  String get warehouseNameHint;
+
+  /// No description provided for @warehouseSaveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar almacén'**
+  String get warehouseSaveButton;
+
+  /// No description provided for @warehouseCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Almacén creado'**
+  String get warehouseCreated;
+
+  /// No description provided for @warehouseErrorDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un almacén con ese nombre'**
+  String get warehouseErrorDuplicate;
+
+  /// No description provided for @warehouseErrorInvalidName.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre debe tener entre 1 y 80 caracteres'**
+  String get warehouseErrorInvalidName;
+
+  /// No description provided for @warehouseErrorForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para crear almacenes'**
+  String get warehouseErrorForbidden;
+
+  /// No description provided for @warehouseErrorOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas internet para crear un almacén'**
+  String get warehouseErrorOffline;
+
+  /// No description provided for @warehouseErrorUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo crear el almacén. Inténtalo de nuevo.'**
+  String get warehouseErrorUnknown;
+
+  /// No description provided for @warehouseStatSkusHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En almacén'**
+  String get warehouseStatSkusHint;
 }
 
 class _AppLocalizationsDelegate

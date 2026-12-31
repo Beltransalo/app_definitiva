@@ -427,5 +427,16 @@
       "count": { "type": "int" },
       "minimum": { "type": "int" }
     }
-  }
+  },
+  "warehouseAddButton": "+ Warehouse",
+  "warehouseRegisterTitle": "Register warehouse",
+  "warehouseNameHint": "e.g. South Depot",
+  "warehouseSaveButton": "Save warehouse",
+  "warehouseCreated": "Warehouse created",
+  "warehouseErrorDuplicate": "A warehouse with that name already exists",
+  "warehouseErrorInvalidName": "Name must be between 1 and 80 characters",
+  "warehouseErrorForbidden": "You do not have permission to create warehouses",
+  "warehouseErrorOffline": "You need an internet connection to create a warehouse",
+  "warehouseErrorUnknown": "Could not create the warehouse. Please try again.",
+  "warehouseStatSkusHint": "In warehouse"
 }

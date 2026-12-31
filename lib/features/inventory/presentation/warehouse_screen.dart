@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/catalog_sync.dart';
 import '../../company/data/company_repository.dart';
 import '../data/inventory_list.dart';
+import '../data/warehouse_repository.dart';
 import 'barcode_scanner_sheet.dart';
 import 'inventory_card.dart';
 import 'inventory_table.dart';
@@ -25,16 +26,80 @@ class WarehouseScreen extends ConsumerStatefulWidget {
 
 class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
   final _searchController = TextEditingController();
+  final _warehouseNameController = TextEditingController();
   String _searchText = '';
   InventoryStatus? _statusFilter;
   String? _categoryFilter;
   bool _restockOnly = false;
   bool _showTable = false;
+  bool _showAddForm = false;
+  bool _savingWarehouse = false;
+
+  bool get _isAdmin =>
+      widget.membership.role.toLowerCase() == 'administrador';
 
   @override
   void dispose() {
     _searchController.dispose();
+    _warehouseNameController.dispose();
     super.dispose();
+  }
+
+  void _toggleAddWarehouse() {
+    setState(() {
+      _showAddForm = !_showAddForm;
+      if (!_showAddForm) {
+        _warehouseNameController.clear();
+      }
+    });
+  }
+
+  void _cancelAddWarehouse() {
+    setState(() {
+      _showAddForm = false;
+      _warehouseNameController.clear();
+    });
+  }
+
+  Future<void> _createWarehouse() async {
+    if (_savingWarehouse) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _savingWarehouse = true);
+    String? message;
+    var created = false;
+    try {
+      final id = await ref
+          .read(warehouseRepositoryProvider)
+          .createWarehouse(nombre: _warehouseNameController.text);
+      if (!mounted) return;
+      ref.read(selectedWarehouseProvider.notifier).select(id);
+      ref.invalidate(catalogSyncProvider);
+      created = true;
+      message = l10n.warehouseCreated;
+    } on WarehouseRepositoryException catch (error) {
+      if (!mounted) return;
+      message = switch (error.kind) {
+        WarehouseErrorKind.duplicate => l10n.warehouseErrorDuplicate,
+        WarehouseErrorKind.invalidName => l10n.warehouseErrorInvalidName,
+        WarehouseErrorKind.forbidden => l10n.warehouseErrorForbidden,
+        WarehouseErrorKind.offline => l10n.warehouseErrorOffline,
+        WarehouseErrorKind.unknown => l10n.warehouseErrorUnknown,
+      };
+    } catch (_) {
+      if (!mounted) return;
+      message = l10n.warehouseErrorUnknown;
+    }
+    if (!mounted) return;
+    setState(() {
+      _savingWarehouse = false;
+      if (created) {
+        _showAddForm = false;
+        _warehouseNameController.clear();
+      }
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showComingSoon() {
@@ -163,6 +228,21 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 68,
+        actions: [
+          if (_isAdmin)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: TextButton.icon(
+                key: const Key('addWarehouseButton'),
+                onPressed: _savingWarehouse ? null : _toggleAddWarehouse,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: const Icon(Icons.warehouse_outlined),
+                label: Text(l10n.warehouseAddButton),
+              ),
+            ),
+        ],
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -233,6 +313,10 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
       children: [
+        if (_showAddForm) ...[
+          _buildAddWarehouseForm(l10n, theme),
+          const SizedBox(height: 10),
+        ],
         if (inventory.ubicaciones.isNotEmpty) ...[
           _buildLocationPills(inventory),
           const SizedBox(height: 10),
@@ -273,6 +357,66 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
         else
           _buildCards(items, inventory, l10n, theme),
       ],
+    );
+  }
+
+  Widget _buildAddWarehouseForm(AppLocalizations l10n, ThemeData theme) {
+    final colors = theme.colorScheme;
+    return Container(
+      key: const Key('addWarehouseForm'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.warehouseRegisterTitle,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('warehouseNameField'),
+            controller: _warehouseNameController,
+            enabled: !_savingWarehouse,
+            maxLength: 80,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _createWarehouse(),
+            decoration: InputDecoration(
+              hintText: l10n.warehouseNameHint,
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                key: const Key('cancelWarehouseButton'),
+                onPressed: _savingWarehouse ? null : _cancelAddWarehouse,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(l10n.commonCancel),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                key: const Key('saveWarehouseButton'),
+                onPressed: _savingWarehouse ? null : _createWarehouse,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(l10n.warehouseSaveButton),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -318,7 +462,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
             key: const Key('warehouseStatSkus'),
             label: l10n.warehouseStatSkus,
             value: '$total',
-            hint: l10n.warehouseProductCount(total),
+            hint: l10n.warehouseStatSkusHint,
             selected: allSelected,
             selectedBackground: colors.primary,
             selectedForeground: colors.onPrimary,
