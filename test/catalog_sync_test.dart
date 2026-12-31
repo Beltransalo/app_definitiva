@@ -19,7 +19,13 @@ class _FakeCatalogRemote implements CatalogRemote {
   }
 }
 
-CatalogData _data({required List<CatalogProduct> products}) {
+CatalogData _data({
+  required List<CatalogProduct> products,
+  List<CatalogPrice>? precios,
+  List<CatalogProductConfig> configs = const [],
+  List<CatalogPosition> posiciones = const [],
+  List<CatalogProductCode> codigos = const [],
+}) {
   return CatalogData(
     ubicaciones: const [
       CatalogLocation(
@@ -38,14 +44,16 @@ CatalogData _data({required List<CatalogProduct> products}) {
       ),
     ],
     productos: products,
-    precios: const [
-      CatalogPrice(
-        id: 'price-1',
-        productoId: 'prod-1',
-        desde: 1,
-        precioMicros: 7500000,
-      ),
-    ],
+    precios:
+        precios ??
+        const [
+          CatalogPrice(
+            id: 'price-1',
+            productoId: 'prod-1',
+            desde: 1,
+            precioMicros: 7500000,
+          ),
+        ],
     stock: const [
       CatalogStock(
         productoId: 'prod-1',
@@ -53,6 +61,9 @@ CatalogData _data({required List<CatalogProduct> products}) {
         cantidad: 12,
       ),
     ],
+    configs: configs,
+    posiciones: posiciones,
+    codigos: codigos,
   );
 }
 
@@ -151,5 +162,119 @@ void main() {
       await database.searchProducts('usuario-1', 'cafe'),
       hasLength(1),
     );
+  });
+
+  test('busca por código extra sin duplicar y devuelve la etiqueta', () async {
+    final database = _openDatabase();
+    final remote = _FakeCatalogRemote()
+      ..data = _data(
+        products: [_product1()],
+        precios: const [
+          CatalogPrice(
+            id: 'price-1',
+            productoId: 'prod-1',
+            desde: 1,
+            precioMicros: 7500000,
+            etiqueta: 'Precio normal',
+          ),
+        ],
+        codigos: const [
+          CatalogProductCode(productoId: 'prod-1', codigo: 'cafe-extra'),
+        ],
+      );
+
+    await CatalogSync(remote, database).sync('usuario-1');
+
+    final byExtraCode = await database.searchProducts(
+      'usuario-1',
+      'extra',
+    );
+    expect(byExtraCode, hasLength(1));
+    expect(byExtraCode.single.product.id, 'prod-1');
+    expect(byExtraCode.single.prices.single.etiqueta, 'Precio normal');
+
+    final byNameAndCode = await database.searchProducts('usuario-1', 'cafe');
+    expect(byNameAndCode, hasLength(1));
+    expect(byNameAndCode.single.prices.single.etiqueta, 'Precio normal');
+  });
+
+  test('guarda config y posiciones y las reemplaza en la siguiente descarga', () async {
+    final database = _openDatabase();
+    final remote = _FakeCatalogRemote()
+      ..data = _data(
+        products: [_product1()],
+        configs: const [
+          CatalogProductConfig(
+            productoId: 'prod-1',
+            ubicacionId: 'loc-1',
+            stockMinimo: null,
+            stockMaximo: 20,
+            stockObjetivo: 10,
+            puntoReposicion: 3,
+          ),
+        ],
+        posiciones: const [
+          CatalogPosition(
+            id: 'pos-1',
+            productoId: 'prod-1',
+            ubicacionId: 'loc-1',
+            posicion: 'Estante A',
+          ),
+        ],
+      );
+
+    await CatalogSync(remote, database).sync('usuario-1');
+
+    final configs = await database
+        .select(database.productoUbicacionConfig)
+        .get();
+    expect(configs, hasLength(1));
+    expect(configs.single.productoId, 'prod-1');
+    expect(configs.single.ubicacionId, 'loc-1');
+    expect(configs.single.stockMinimo, isNull);
+    expect(configs.single.stockMaximo, 20);
+    expect(configs.single.stockObjetivo, 10);
+    expect(configs.single.puntoReposicion, 3);
+
+    final posiciones = await database.select(database.productoPosiciones).get();
+    expect(posiciones, hasLength(1));
+    expect(posiciones.single.id, 'pos-1');
+    expect(posiciones.single.posicion, 'Estante A');
+
+    remote.data = _data(
+      products: [_product1()],
+      configs: const [
+        CatalogProductConfig(
+          productoId: 'prod-1',
+          ubicacionId: 'loc-1',
+          stockMinimo: 1,
+        ),
+      ],
+      posiciones: const [
+        CatalogPosition(
+          id: 'pos-2',
+          productoId: 'prod-1',
+          ubicacionId: 'loc-1',
+          posicion: 'Mostrador',
+        ),
+      ],
+    );
+    await CatalogSync(remote, database).sync('usuario-1');
+
+    final replacedConfigs = await database
+        .select(database.productoUbicacionConfig)
+        .get();
+    expect(replacedConfigs, hasLength(1));
+    expect(replacedConfigs.single.stockMinimo, 1);
+    expect(replacedConfigs.single.stockMaximo, isNull);
+    expect(replacedConfigs.single.stockObjetivo, isNull);
+    expect(replacedConfigs.single.puntoReposicion, isNull);
+
+    final replacedPosiciones = await database
+        .select(database.productoPosiciones)
+        .get();
+    expect(replacedPosiciones, hasLength(1));
+    expect(replacedPosiciones.single.id, 'pos-2');
+    expect(replacedPosiciones.single.posicion, 'Mostrador');
   });
 }

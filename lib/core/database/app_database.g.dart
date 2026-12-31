@@ -1989,8 +1989,25 @@ class $ProductoPreciosTable extends ProductoPrecios
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _etiquetaMeta = const VerificationMeta(
+    'etiqueta',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, productoId, desde, precioMicros];
+  late final GeneratedColumn<String> etiqueta = GeneratedColumn<String>(
+    'etiqueta',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productoId,
+    desde,
+    precioMicros,
+    etiqueta,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2035,6 +2052,12 @@ class $ProductoPreciosTable extends ProductoPrecios
     } else if (isInserting) {
       context.missing(_precioMicrosMeta);
     }
+    if (data.containsKey('etiqueta')) {
+      context.handle(
+        _etiquetaMeta,
+        etiqueta.isAcceptableOrUnknown(data['etiqueta']!, _etiquetaMeta),
+      );
+    }
     return context;
   }
 
@@ -2060,6 +2083,10 @@ class $ProductoPreciosTable extends ProductoPrecios
         DriftSqlType.int,
         data['${effectivePrefix}precio_micros'],
       )!,
+      etiqueta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}etiqueta'],
+      ),
     );
   }
 
@@ -2075,11 +2102,13 @@ class LocalProductoPrecio extends DataClass
   final String productoId;
   final int desde;
   final int precioMicros;
+  final String? etiqueta;
   const LocalProductoPrecio({
     required this.id,
     required this.productoId,
     required this.desde,
     required this.precioMicros,
+    this.etiqueta,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2088,6 +2117,9 @@ class LocalProductoPrecio extends DataClass
     map['producto_id'] = Variable<String>(productoId);
     map['desde'] = Variable<int>(desde);
     map['precio_micros'] = Variable<int>(precioMicros);
+    if (!nullToAbsent || etiqueta != null) {
+      map['etiqueta'] = Variable<String>(etiqueta);
+    }
     return map;
   }
 
@@ -2097,6 +2129,9 @@ class LocalProductoPrecio extends DataClass
       productoId: Value(productoId),
       desde: Value(desde),
       precioMicros: Value(precioMicros),
+      etiqueta: etiqueta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(etiqueta),
     );
   }
 
@@ -2110,6 +2145,7 @@ class LocalProductoPrecio extends DataClass
       productoId: serializer.fromJson<String>(json['productoId']),
       desde: serializer.fromJson<int>(json['desde']),
       precioMicros: serializer.fromJson<int>(json['precioMicros']),
+      etiqueta: serializer.fromJson<String?>(json['etiqueta']),
     );
   }
   @override
@@ -2120,6 +2156,7 @@ class LocalProductoPrecio extends DataClass
       'productoId': serializer.toJson<String>(productoId),
       'desde': serializer.toJson<int>(desde),
       'precioMicros': serializer.toJson<int>(precioMicros),
+      'etiqueta': serializer.toJson<String?>(etiqueta),
     };
   }
 
@@ -2128,11 +2165,13 @@ class LocalProductoPrecio extends DataClass
     String? productoId,
     int? desde,
     int? precioMicros,
+    Value<String?> etiqueta = const Value.absent(),
   }) => LocalProductoPrecio(
     id: id ?? this.id,
     productoId: productoId ?? this.productoId,
     desde: desde ?? this.desde,
     precioMicros: precioMicros ?? this.precioMicros,
+    etiqueta: etiqueta.present ? etiqueta.value : this.etiqueta,
   );
   LocalProductoPrecio copyWithCompanion(ProductoPreciosCompanion data) {
     return LocalProductoPrecio(
@@ -2144,6 +2183,7 @@ class LocalProductoPrecio extends DataClass
       precioMicros: data.precioMicros.present
           ? data.precioMicros.value
           : this.precioMicros,
+      etiqueta: data.etiqueta.present ? data.etiqueta.value : this.etiqueta,
     );
   }
 
@@ -2153,13 +2193,15 @@ class LocalProductoPrecio extends DataClass
           ..write('id: $id, ')
           ..write('productoId: $productoId, ')
           ..write('desde: $desde, ')
-          ..write('precioMicros: $precioMicros')
+          ..write('precioMicros: $precioMicros, ')
+          ..write('etiqueta: $etiqueta')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, productoId, desde, precioMicros);
+  int get hashCode =>
+      Object.hash(id, productoId, desde, precioMicros, etiqueta);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2167,7 +2209,8 @@ class LocalProductoPrecio extends DataClass
           other.id == this.id &&
           other.productoId == this.productoId &&
           other.desde == this.desde &&
-          other.precioMicros == this.precioMicros);
+          other.precioMicros == this.precioMicros &&
+          other.etiqueta == this.etiqueta);
 }
 
 class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
@@ -2175,12 +2218,14 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
   final Value<String> productoId;
   final Value<int> desde;
   final Value<int> precioMicros;
+  final Value<String?> etiqueta;
   final Value<int> rowid;
   const ProductoPreciosCompanion({
     this.id = const Value.absent(),
     this.productoId = const Value.absent(),
     this.desde = const Value.absent(),
     this.precioMicros = const Value.absent(),
+    this.etiqueta = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductoPreciosCompanion.insert({
@@ -2188,6 +2233,7 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
     required String productoId,
     required int desde,
     required int precioMicros,
+    this.etiqueta = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        productoId = Value(productoId),
@@ -2198,6 +2244,7 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
     Expression<String>? productoId,
     Expression<int>? desde,
     Expression<int>? precioMicros,
+    Expression<String>? etiqueta,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2205,6 +2252,7 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
       if (productoId != null) 'producto_id': productoId,
       if (desde != null) 'desde': desde,
       if (precioMicros != null) 'precio_micros': precioMicros,
+      if (etiqueta != null) 'etiqueta': etiqueta,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2214,6 +2262,7 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
     Value<String>? productoId,
     Value<int>? desde,
     Value<int>? precioMicros,
+    Value<String?>? etiqueta,
     Value<int>? rowid,
   }) {
     return ProductoPreciosCompanion(
@@ -2221,6 +2270,7 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
       productoId: productoId ?? this.productoId,
       desde: desde ?? this.desde,
       precioMicros: precioMicros ?? this.precioMicros,
+      etiqueta: etiqueta ?? this.etiqueta,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2240,6 +2290,9 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
     if (precioMicros.present) {
       map['precio_micros'] = Variable<int>(precioMicros.value);
     }
+    if (etiqueta.present) {
+      map['etiqueta'] = Variable<String>(etiqueta.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2253,6 +2306,1009 @@ class ProductoPreciosCompanion extends UpdateCompanion<LocalProductoPrecio> {
           ..write('productoId: $productoId, ')
           ..write('desde: $desde, ')
           ..write('precioMicros: $precioMicros, ')
+          ..write('etiqueta: $etiqueta, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductoUbicacionConfigTable extends ProductoUbicacionConfig
+    with
+        TableInfo<$ProductoUbicacionConfigTable, LocalProductoUbicacionConfig> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductoUbicacionConfigTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _productoIdMeta = const VerificationMeta(
+    'productoId',
+  );
+  @override
+  late final GeneratedColumn<String> productoId = GeneratedColumn<String>(
+    'producto_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ubicacionIdMeta = const VerificationMeta(
+    'ubicacionId',
+  );
+  @override
+  late final GeneratedColumn<String> ubicacionId = GeneratedColumn<String>(
+    'ubicacion_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stockMinimoMeta = const VerificationMeta(
+    'stockMinimo',
+  );
+  @override
+  late final GeneratedColumn<int> stockMinimo = GeneratedColumn<int>(
+    'stock_minimo',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stockMaximoMeta = const VerificationMeta(
+    'stockMaximo',
+  );
+  @override
+  late final GeneratedColumn<int> stockMaximo = GeneratedColumn<int>(
+    'stock_maximo',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stockObjetivoMeta = const VerificationMeta(
+    'stockObjetivo',
+  );
+  @override
+  late final GeneratedColumn<int> stockObjetivo = GeneratedColumn<int>(
+    'stock_objetivo',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _puntoReposicionMeta = const VerificationMeta(
+    'puntoReposicion',
+  );
+  @override
+  late final GeneratedColumn<int> puntoReposicion = GeneratedColumn<int>(
+    'punto_reposicion',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    productoId,
+    ubicacionId,
+    stockMinimo,
+    stockMaximo,
+    stockObjetivo,
+    puntoReposicion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'producto_ubicacion_config';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalProductoUbicacionConfig> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('producto_id')) {
+      context.handle(
+        _productoIdMeta,
+        productoId.isAcceptableOrUnknown(data['producto_id']!, _productoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productoIdMeta);
+    }
+    if (data.containsKey('ubicacion_id')) {
+      context.handle(
+        _ubicacionIdMeta,
+        ubicacionId.isAcceptableOrUnknown(
+          data['ubicacion_id']!,
+          _ubicacionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_ubicacionIdMeta);
+    }
+    if (data.containsKey('stock_minimo')) {
+      context.handle(
+        _stockMinimoMeta,
+        stockMinimo.isAcceptableOrUnknown(
+          data['stock_minimo']!,
+          _stockMinimoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stock_maximo')) {
+      context.handle(
+        _stockMaximoMeta,
+        stockMaximo.isAcceptableOrUnknown(
+          data['stock_maximo']!,
+          _stockMaximoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stock_objetivo')) {
+      context.handle(
+        _stockObjetivoMeta,
+        stockObjetivo.isAcceptableOrUnknown(
+          data['stock_objetivo']!,
+          _stockObjetivoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('punto_reposicion')) {
+      context.handle(
+        _puntoReposicionMeta,
+        puntoReposicion.isAcceptableOrUnknown(
+          data['punto_reposicion']!,
+          _puntoReposicionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {productoId, ubicacionId};
+  @override
+  LocalProductoUbicacionConfig map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalProductoUbicacionConfig(
+      productoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}producto_id'],
+      )!,
+      ubicacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ubicacion_id'],
+      )!,
+      stockMinimo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock_minimo'],
+      ),
+      stockMaximo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock_maximo'],
+      ),
+      stockObjetivo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock_objetivo'],
+      ),
+      puntoReposicion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}punto_reposicion'],
+      ),
+    );
+  }
+
+  @override
+  $ProductoUbicacionConfigTable createAlias(String alias) {
+    return $ProductoUbicacionConfigTable(attachedDatabase, alias);
+  }
+}
+
+class LocalProductoUbicacionConfig extends DataClass
+    implements Insertable<LocalProductoUbicacionConfig> {
+  final String productoId;
+  final String ubicacionId;
+  final int? stockMinimo;
+  final int? stockMaximo;
+  final int? stockObjetivo;
+  final int? puntoReposicion;
+  const LocalProductoUbicacionConfig({
+    required this.productoId,
+    required this.ubicacionId,
+    this.stockMinimo,
+    this.stockMaximo,
+    this.stockObjetivo,
+    this.puntoReposicion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['producto_id'] = Variable<String>(productoId);
+    map['ubicacion_id'] = Variable<String>(ubicacionId);
+    if (!nullToAbsent || stockMinimo != null) {
+      map['stock_minimo'] = Variable<int>(stockMinimo);
+    }
+    if (!nullToAbsent || stockMaximo != null) {
+      map['stock_maximo'] = Variable<int>(stockMaximo);
+    }
+    if (!nullToAbsent || stockObjetivo != null) {
+      map['stock_objetivo'] = Variable<int>(stockObjetivo);
+    }
+    if (!nullToAbsent || puntoReposicion != null) {
+      map['punto_reposicion'] = Variable<int>(puntoReposicion);
+    }
+    return map;
+  }
+
+  ProductoUbicacionConfigCompanion toCompanion(bool nullToAbsent) {
+    return ProductoUbicacionConfigCompanion(
+      productoId: Value(productoId),
+      ubicacionId: Value(ubicacionId),
+      stockMinimo: stockMinimo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stockMinimo),
+      stockMaximo: stockMaximo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stockMaximo),
+      stockObjetivo: stockObjetivo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stockObjetivo),
+      puntoReposicion: puntoReposicion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(puntoReposicion),
+    );
+  }
+
+  factory LocalProductoUbicacionConfig.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalProductoUbicacionConfig(
+      productoId: serializer.fromJson<String>(json['productoId']),
+      ubicacionId: serializer.fromJson<String>(json['ubicacionId']),
+      stockMinimo: serializer.fromJson<int?>(json['stockMinimo']),
+      stockMaximo: serializer.fromJson<int?>(json['stockMaximo']),
+      stockObjetivo: serializer.fromJson<int?>(json['stockObjetivo']),
+      puntoReposicion: serializer.fromJson<int?>(json['puntoReposicion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'productoId': serializer.toJson<String>(productoId),
+      'ubicacionId': serializer.toJson<String>(ubicacionId),
+      'stockMinimo': serializer.toJson<int?>(stockMinimo),
+      'stockMaximo': serializer.toJson<int?>(stockMaximo),
+      'stockObjetivo': serializer.toJson<int?>(stockObjetivo),
+      'puntoReposicion': serializer.toJson<int?>(puntoReposicion),
+    };
+  }
+
+  LocalProductoUbicacionConfig copyWith({
+    String? productoId,
+    String? ubicacionId,
+    Value<int?> stockMinimo = const Value.absent(),
+    Value<int?> stockMaximo = const Value.absent(),
+    Value<int?> stockObjetivo = const Value.absent(),
+    Value<int?> puntoReposicion = const Value.absent(),
+  }) => LocalProductoUbicacionConfig(
+    productoId: productoId ?? this.productoId,
+    ubicacionId: ubicacionId ?? this.ubicacionId,
+    stockMinimo: stockMinimo.present ? stockMinimo.value : this.stockMinimo,
+    stockMaximo: stockMaximo.present ? stockMaximo.value : this.stockMaximo,
+    stockObjetivo: stockObjetivo.present
+        ? stockObjetivo.value
+        : this.stockObjetivo,
+    puntoReposicion: puntoReposicion.present
+        ? puntoReposicion.value
+        : this.puntoReposicion,
+  );
+  LocalProductoUbicacionConfig copyWithCompanion(
+    ProductoUbicacionConfigCompanion data,
+  ) {
+    return LocalProductoUbicacionConfig(
+      productoId: data.productoId.present
+          ? data.productoId.value
+          : this.productoId,
+      ubicacionId: data.ubicacionId.present
+          ? data.ubicacionId.value
+          : this.ubicacionId,
+      stockMinimo: data.stockMinimo.present
+          ? data.stockMinimo.value
+          : this.stockMinimo,
+      stockMaximo: data.stockMaximo.present
+          ? data.stockMaximo.value
+          : this.stockMaximo,
+      stockObjetivo: data.stockObjetivo.present
+          ? data.stockObjetivo.value
+          : this.stockObjetivo,
+      puntoReposicion: data.puntoReposicion.present
+          ? data.puntoReposicion.value
+          : this.puntoReposicion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProductoUbicacionConfig(')
+          ..write('productoId: $productoId, ')
+          ..write('ubicacionId: $ubicacionId, ')
+          ..write('stockMinimo: $stockMinimo, ')
+          ..write('stockMaximo: $stockMaximo, ')
+          ..write('stockObjetivo: $stockObjetivo, ')
+          ..write('puntoReposicion: $puntoReposicion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    productoId,
+    ubicacionId,
+    stockMinimo,
+    stockMaximo,
+    stockObjetivo,
+    puntoReposicion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalProductoUbicacionConfig &&
+          other.productoId == this.productoId &&
+          other.ubicacionId == this.ubicacionId &&
+          other.stockMinimo == this.stockMinimo &&
+          other.stockMaximo == this.stockMaximo &&
+          other.stockObjetivo == this.stockObjetivo &&
+          other.puntoReposicion == this.puntoReposicion);
+}
+
+class ProductoUbicacionConfigCompanion
+    extends UpdateCompanion<LocalProductoUbicacionConfig> {
+  final Value<String> productoId;
+  final Value<String> ubicacionId;
+  final Value<int?> stockMinimo;
+  final Value<int?> stockMaximo;
+  final Value<int?> stockObjetivo;
+  final Value<int?> puntoReposicion;
+  final Value<int> rowid;
+  const ProductoUbicacionConfigCompanion({
+    this.productoId = const Value.absent(),
+    this.ubicacionId = const Value.absent(),
+    this.stockMinimo = const Value.absent(),
+    this.stockMaximo = const Value.absent(),
+    this.stockObjetivo = const Value.absent(),
+    this.puntoReposicion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductoUbicacionConfigCompanion.insert({
+    required String productoId,
+    required String ubicacionId,
+    this.stockMinimo = const Value.absent(),
+    this.stockMaximo = const Value.absent(),
+    this.stockObjetivo = const Value.absent(),
+    this.puntoReposicion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : productoId = Value(productoId),
+       ubicacionId = Value(ubicacionId);
+  static Insertable<LocalProductoUbicacionConfig> custom({
+    Expression<String>? productoId,
+    Expression<String>? ubicacionId,
+    Expression<int>? stockMinimo,
+    Expression<int>? stockMaximo,
+    Expression<int>? stockObjetivo,
+    Expression<int>? puntoReposicion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (productoId != null) 'producto_id': productoId,
+      if (ubicacionId != null) 'ubicacion_id': ubicacionId,
+      if (stockMinimo != null) 'stock_minimo': stockMinimo,
+      if (stockMaximo != null) 'stock_maximo': stockMaximo,
+      if (stockObjetivo != null) 'stock_objetivo': stockObjetivo,
+      if (puntoReposicion != null) 'punto_reposicion': puntoReposicion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductoUbicacionConfigCompanion copyWith({
+    Value<String>? productoId,
+    Value<String>? ubicacionId,
+    Value<int?>? stockMinimo,
+    Value<int?>? stockMaximo,
+    Value<int?>? stockObjetivo,
+    Value<int?>? puntoReposicion,
+    Value<int>? rowid,
+  }) {
+    return ProductoUbicacionConfigCompanion(
+      productoId: productoId ?? this.productoId,
+      ubicacionId: ubicacionId ?? this.ubicacionId,
+      stockMinimo: stockMinimo ?? this.stockMinimo,
+      stockMaximo: stockMaximo ?? this.stockMaximo,
+      stockObjetivo: stockObjetivo ?? this.stockObjetivo,
+      puntoReposicion: puntoReposicion ?? this.puntoReposicion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (productoId.present) {
+      map['producto_id'] = Variable<String>(productoId.value);
+    }
+    if (ubicacionId.present) {
+      map['ubicacion_id'] = Variable<String>(ubicacionId.value);
+    }
+    if (stockMinimo.present) {
+      map['stock_minimo'] = Variable<int>(stockMinimo.value);
+    }
+    if (stockMaximo.present) {
+      map['stock_maximo'] = Variable<int>(stockMaximo.value);
+    }
+    if (stockObjetivo.present) {
+      map['stock_objetivo'] = Variable<int>(stockObjetivo.value);
+    }
+    if (puntoReposicion.present) {
+      map['punto_reposicion'] = Variable<int>(puntoReposicion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductoUbicacionConfigCompanion(')
+          ..write('productoId: $productoId, ')
+          ..write('ubicacionId: $ubicacionId, ')
+          ..write('stockMinimo: $stockMinimo, ')
+          ..write('stockMaximo: $stockMaximo, ')
+          ..write('stockObjetivo: $stockObjetivo, ')
+          ..write('puntoReposicion: $puntoReposicion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductoPosicionesTable extends ProductoPosiciones
+    with TableInfo<$ProductoPosicionesTable, LocalProductoPosicion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductoPosicionesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productoIdMeta = const VerificationMeta(
+    'productoId',
+  );
+  @override
+  late final GeneratedColumn<String> productoId = GeneratedColumn<String>(
+    'producto_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ubicacionIdMeta = const VerificationMeta(
+    'ubicacionId',
+  );
+  @override
+  late final GeneratedColumn<String> ubicacionId = GeneratedColumn<String>(
+    'ubicacion_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _posicionMeta = const VerificationMeta(
+    'posicion',
+  );
+  @override
+  late final GeneratedColumn<String> posicion = GeneratedColumn<String>(
+    'posicion',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, productoId, ubicacionId, posicion];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'producto_posiciones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalProductoPosicion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('producto_id')) {
+      context.handle(
+        _productoIdMeta,
+        productoId.isAcceptableOrUnknown(data['producto_id']!, _productoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productoIdMeta);
+    }
+    if (data.containsKey('ubicacion_id')) {
+      context.handle(
+        _ubicacionIdMeta,
+        ubicacionId.isAcceptableOrUnknown(
+          data['ubicacion_id']!,
+          _ubicacionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_ubicacionIdMeta);
+    }
+    if (data.containsKey('posicion')) {
+      context.handle(
+        _posicionMeta,
+        posicion.isAcceptableOrUnknown(data['posicion']!, _posicionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_posicionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalProductoPosicion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalProductoPosicion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      productoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}producto_id'],
+      )!,
+      ubicacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ubicacion_id'],
+      )!,
+      posicion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}posicion'],
+      )!,
+    );
+  }
+
+  @override
+  $ProductoPosicionesTable createAlias(String alias) {
+    return $ProductoPosicionesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalProductoPosicion extends DataClass
+    implements Insertable<LocalProductoPosicion> {
+  final String id;
+  final String productoId;
+  final String ubicacionId;
+  final String posicion;
+  const LocalProductoPosicion({
+    required this.id,
+    required this.productoId,
+    required this.ubicacionId,
+    required this.posicion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['producto_id'] = Variable<String>(productoId);
+    map['ubicacion_id'] = Variable<String>(ubicacionId);
+    map['posicion'] = Variable<String>(posicion);
+    return map;
+  }
+
+  ProductoPosicionesCompanion toCompanion(bool nullToAbsent) {
+    return ProductoPosicionesCompanion(
+      id: Value(id),
+      productoId: Value(productoId),
+      ubicacionId: Value(ubicacionId),
+      posicion: Value(posicion),
+    );
+  }
+
+  factory LocalProductoPosicion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalProductoPosicion(
+      id: serializer.fromJson<String>(json['id']),
+      productoId: serializer.fromJson<String>(json['productoId']),
+      ubicacionId: serializer.fromJson<String>(json['ubicacionId']),
+      posicion: serializer.fromJson<String>(json['posicion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'productoId': serializer.toJson<String>(productoId),
+      'ubicacionId': serializer.toJson<String>(ubicacionId),
+      'posicion': serializer.toJson<String>(posicion),
+    };
+  }
+
+  LocalProductoPosicion copyWith({
+    String? id,
+    String? productoId,
+    String? ubicacionId,
+    String? posicion,
+  }) => LocalProductoPosicion(
+    id: id ?? this.id,
+    productoId: productoId ?? this.productoId,
+    ubicacionId: ubicacionId ?? this.ubicacionId,
+    posicion: posicion ?? this.posicion,
+  );
+  LocalProductoPosicion copyWithCompanion(ProductoPosicionesCompanion data) {
+    return LocalProductoPosicion(
+      id: data.id.present ? data.id.value : this.id,
+      productoId: data.productoId.present
+          ? data.productoId.value
+          : this.productoId,
+      ubicacionId: data.ubicacionId.present
+          ? data.ubicacionId.value
+          : this.ubicacionId,
+      posicion: data.posicion.present ? data.posicion.value : this.posicion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProductoPosicion(')
+          ..write('id: $id, ')
+          ..write('productoId: $productoId, ')
+          ..write('ubicacionId: $ubicacionId, ')
+          ..write('posicion: $posicion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, productoId, ubicacionId, posicion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalProductoPosicion &&
+          other.id == this.id &&
+          other.productoId == this.productoId &&
+          other.ubicacionId == this.ubicacionId &&
+          other.posicion == this.posicion);
+}
+
+class ProductoPosicionesCompanion
+    extends UpdateCompanion<LocalProductoPosicion> {
+  final Value<String> id;
+  final Value<String> productoId;
+  final Value<String> ubicacionId;
+  final Value<String> posicion;
+  final Value<int> rowid;
+  const ProductoPosicionesCompanion({
+    this.id = const Value.absent(),
+    this.productoId = const Value.absent(),
+    this.ubicacionId = const Value.absent(),
+    this.posicion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductoPosicionesCompanion.insert({
+    required String id,
+    required String productoId,
+    required String ubicacionId,
+    required String posicion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       productoId = Value(productoId),
+       ubicacionId = Value(ubicacionId),
+       posicion = Value(posicion);
+  static Insertable<LocalProductoPosicion> custom({
+    Expression<String>? id,
+    Expression<String>? productoId,
+    Expression<String>? ubicacionId,
+    Expression<String>? posicion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productoId != null) 'producto_id': productoId,
+      if (ubicacionId != null) 'ubicacion_id': ubicacionId,
+      if (posicion != null) 'posicion': posicion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductoPosicionesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? productoId,
+    Value<String>? ubicacionId,
+    Value<String>? posicion,
+    Value<int>? rowid,
+  }) {
+    return ProductoPosicionesCompanion(
+      id: id ?? this.id,
+      productoId: productoId ?? this.productoId,
+      ubicacionId: ubicacionId ?? this.ubicacionId,
+      posicion: posicion ?? this.posicion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (productoId.present) {
+      map['producto_id'] = Variable<String>(productoId.value);
+    }
+    if (ubicacionId.present) {
+      map['ubicacion_id'] = Variable<String>(ubicacionId.value);
+    }
+    if (posicion.present) {
+      map['posicion'] = Variable<String>(posicion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductoPosicionesCompanion(')
+          ..write('id: $id, ')
+          ..write('productoId: $productoId, ')
+          ..write('ubicacionId: $ubicacionId, ')
+          ..write('posicion: $posicion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductoCodigosTable extends ProductoCodigos
+    with TableInfo<$ProductoCodigosTable, LocalProductoCodigo> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductoCodigosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _productoIdMeta = const VerificationMeta(
+    'productoId',
+  );
+  @override
+  late final GeneratedColumn<String> productoId = GeneratedColumn<String>(
+    'producto_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codigoMeta = const VerificationMeta('codigo');
+  @override
+  late final GeneratedColumn<String> codigo = GeneratedColumn<String>(
+    'codigo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [productoId, codigo];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'producto_codigos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalProductoCodigo> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('producto_id')) {
+      context.handle(
+        _productoIdMeta,
+        productoId.isAcceptableOrUnknown(data['producto_id']!, _productoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productoIdMeta);
+    }
+    if (data.containsKey('codigo')) {
+      context.handle(
+        _codigoMeta,
+        codigo.isAcceptableOrUnknown(data['codigo']!, _codigoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codigoMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {codigo};
+  @override
+  LocalProductoCodigo map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalProductoCodigo(
+      productoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}producto_id'],
+      )!,
+      codigo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}codigo'],
+      )!,
+    );
+  }
+
+  @override
+  $ProductoCodigosTable createAlias(String alias) {
+    return $ProductoCodigosTable(attachedDatabase, alias);
+  }
+}
+
+class LocalProductoCodigo extends DataClass
+    implements Insertable<LocalProductoCodigo> {
+  final String productoId;
+  final String codigo;
+  const LocalProductoCodigo({required this.productoId, required this.codigo});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['producto_id'] = Variable<String>(productoId);
+    map['codigo'] = Variable<String>(codigo);
+    return map;
+  }
+
+  ProductoCodigosCompanion toCompanion(bool nullToAbsent) {
+    return ProductoCodigosCompanion(
+      productoId: Value(productoId),
+      codigo: Value(codigo),
+    );
+  }
+
+  factory LocalProductoCodigo.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalProductoCodigo(
+      productoId: serializer.fromJson<String>(json['productoId']),
+      codigo: serializer.fromJson<String>(json['codigo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'productoId': serializer.toJson<String>(productoId),
+      'codigo': serializer.toJson<String>(codigo),
+    };
+  }
+
+  LocalProductoCodigo copyWith({String? productoId, String? codigo}) =>
+      LocalProductoCodigo(
+        productoId: productoId ?? this.productoId,
+        codigo: codigo ?? this.codigo,
+      );
+  LocalProductoCodigo copyWithCompanion(ProductoCodigosCompanion data) {
+    return LocalProductoCodigo(
+      productoId: data.productoId.present
+          ? data.productoId.value
+          : this.productoId,
+      codigo: data.codigo.present ? data.codigo.value : this.codigo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProductoCodigo(')
+          ..write('productoId: $productoId, ')
+          ..write('codigo: $codigo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(productoId, codigo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalProductoCodigo &&
+          other.productoId == this.productoId &&
+          other.codigo == this.codigo);
+}
+
+class ProductoCodigosCompanion extends UpdateCompanion<LocalProductoCodigo> {
+  final Value<String> productoId;
+  final Value<String> codigo;
+  final Value<int> rowid;
+  const ProductoCodigosCompanion({
+    this.productoId = const Value.absent(),
+    this.codigo = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductoCodigosCompanion.insert({
+    required String productoId,
+    required String codigo,
+    this.rowid = const Value.absent(),
+  }) : productoId = Value(productoId),
+       codigo = Value(codigo);
+  static Insertable<LocalProductoCodigo> custom({
+    Expression<String>? productoId,
+    Expression<String>? codigo,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (productoId != null) 'producto_id': productoId,
+      if (codigo != null) 'codigo': codigo,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductoCodigosCompanion copyWith({
+    Value<String>? productoId,
+    Value<String>? codigo,
+    Value<int>? rowid,
+  }) {
+    return ProductoCodigosCompanion(
+      productoId: productoId ?? this.productoId,
+      codigo: codigo ?? this.codigo,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (productoId.present) {
+      map['producto_id'] = Variable<String>(productoId.value);
+    }
+    if (codigo.present) {
+      map['codigo'] = Variable<String>(codigo.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductoCodigosCompanion(')
+          ..write('productoId: $productoId, ')
+          ..write('codigo: $codigo, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2762,6 +3818,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProductoPreciosTable productoPrecios = $ProductoPreciosTable(
     this,
   );
+  late final $ProductoUbicacionConfigTable productoUbicacionConfig =
+      $ProductoUbicacionConfigTable(this);
+  late final $ProductoPosicionesTable productoPosiciones =
+      $ProductoPosicionesTable(this);
+  late final $ProductoCodigosTable productoCodigos = $ProductoCodigosTable(
+    this,
+  );
   late final $StockTable stock = $StockTable(this);
   late final $CatalogSyncInfoTable catalogSyncInfo = $CatalogSyncInfoTable(
     this,
@@ -2776,6 +3839,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categorias,
     productos,
     productoPrecios,
+    productoUbicacionConfig,
+    productoPosiciones,
+    productoCodigos,
     stock,
     catalogSyncInfo,
   ];
@@ -3825,6 +4891,7 @@ typedef $$ProductoPreciosTableCreateCompanionBuilder =
       required String productoId,
       required int desde,
       required int precioMicros,
+      Value<String?> etiqueta,
       Value<int> rowid,
     });
 typedef $$ProductoPreciosTableUpdateCompanionBuilder =
@@ -3833,6 +4900,7 @@ typedef $$ProductoPreciosTableUpdateCompanionBuilder =
       Value<String> productoId,
       Value<int> desde,
       Value<int> precioMicros,
+      Value<String?> etiqueta,
       Value<int> rowid,
     });
 
@@ -3862,6 +4930,11 @@ class $$ProductoPreciosTableFilterComposer
 
   ColumnFilters<int> get precioMicros => $composableBuilder(
     column: $table.precioMicros,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get etiqueta => $composableBuilder(
+    column: $table.etiqueta,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3894,6 +4967,11 @@ class $$ProductoPreciosTableOrderingComposer
     column: $table.precioMicros,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get etiqueta => $composableBuilder(
+    column: $table.etiqueta,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProductoPreciosTableAnnotationComposer
@@ -3920,6 +4998,9 @@ class $$ProductoPreciosTableAnnotationComposer
     column: $table.precioMicros,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get etiqueta =>
+      $composableBuilder(column: $table.etiqueta, builder: (column) => column);
 }
 
 class $$ProductoPreciosTableTableManager
@@ -3963,12 +5044,14 @@ class $$ProductoPreciosTableTableManager
                 Value<String> productoId = const Value.absent(),
                 Value<int> desde = const Value.absent(),
                 Value<int> precioMicros = const Value.absent(),
+                Value<String?> etiqueta = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductoPreciosCompanion(
                 id: id,
                 productoId: productoId,
                 desde: desde,
                 precioMicros: precioMicros,
+                etiqueta: etiqueta,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3977,12 +5060,14 @@ class $$ProductoPreciosTableTableManager
                 required String productoId,
                 required int desde,
                 required int precioMicros,
+                Value<String?> etiqueta = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductoPreciosCompanion.insert(
                 id: id,
                 productoId: productoId,
                 desde: desde,
                 precioMicros: precioMicros,
+                etiqueta: etiqueta,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4023,6 +5108,643 @@ typedef $$ProductoPreciosTableProcessedTableManager =
         >,
       ),
       LocalProductoPrecio,
+      PrefetchHooks Function()
+    >;
+typedef $$ProductoUbicacionConfigTableCreateCompanionBuilder =
+    ProductoUbicacionConfigCompanion Function({
+      required String productoId,
+      required String ubicacionId,
+      Value<int?> stockMinimo,
+      Value<int?> stockMaximo,
+      Value<int?> stockObjetivo,
+      Value<int?> puntoReposicion,
+      Value<int> rowid,
+    });
+typedef $$ProductoUbicacionConfigTableUpdateCompanionBuilder =
+    ProductoUbicacionConfigCompanion Function({
+      Value<String> productoId,
+      Value<String> ubicacionId,
+      Value<int?> stockMinimo,
+      Value<int?> stockMaximo,
+      Value<int?> stockObjetivo,
+      Value<int?> puntoReposicion,
+      Value<int> rowid,
+    });
+
+class $$ProductoUbicacionConfigTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductoUbicacionConfigTable> {
+  $$ProductoUbicacionConfigTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ubicacionId => $composableBuilder(
+    column: $table.ubicacionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stockMinimo => $composableBuilder(
+    column: $table.stockMinimo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stockMaximo => $composableBuilder(
+    column: $table.stockMaximo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stockObjetivo => $composableBuilder(
+    column: $table.stockObjetivo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get puntoReposicion => $composableBuilder(
+    column: $table.puntoReposicion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProductoUbicacionConfigTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductoUbicacionConfigTable> {
+  $$ProductoUbicacionConfigTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ubicacionId => $composableBuilder(
+    column: $table.ubicacionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stockMinimo => $composableBuilder(
+    column: $table.stockMinimo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stockMaximo => $composableBuilder(
+    column: $table.stockMaximo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stockObjetivo => $composableBuilder(
+    column: $table.stockObjetivo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get puntoReposicion => $composableBuilder(
+    column: $table.puntoReposicion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProductoUbicacionConfigTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductoUbicacionConfigTable> {
+  $$ProductoUbicacionConfigTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ubicacionId => $composableBuilder(
+    column: $table.ubicacionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stockMinimo => $composableBuilder(
+    column: $table.stockMinimo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stockMaximo => $composableBuilder(
+    column: $table.stockMaximo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stockObjetivo => $composableBuilder(
+    column: $table.stockObjetivo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get puntoReposicion => $composableBuilder(
+    column: $table.puntoReposicion,
+    builder: (column) => column,
+  );
+}
+
+class $$ProductoUbicacionConfigTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductoUbicacionConfigTable,
+          LocalProductoUbicacionConfig,
+          $$ProductoUbicacionConfigTableFilterComposer,
+          $$ProductoUbicacionConfigTableOrderingComposer,
+          $$ProductoUbicacionConfigTableAnnotationComposer,
+          $$ProductoUbicacionConfigTableCreateCompanionBuilder,
+          $$ProductoUbicacionConfigTableUpdateCompanionBuilder,
+          (
+            LocalProductoUbicacionConfig,
+            BaseReferences<
+              _$AppDatabase,
+              $ProductoUbicacionConfigTable,
+              LocalProductoUbicacionConfig
+            >,
+          ),
+          LocalProductoUbicacionConfig,
+          PrefetchHooks Function()
+        > {
+  $$ProductoUbicacionConfigTableTableManager(
+    _$AppDatabase db,
+    $ProductoUbicacionConfigTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductoUbicacionConfigTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ProductoUbicacionConfigTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ProductoUbicacionConfigTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> productoId = const Value.absent(),
+                Value<String> ubicacionId = const Value.absent(),
+                Value<int?> stockMinimo = const Value.absent(),
+                Value<int?> stockMaximo = const Value.absent(),
+                Value<int?> stockObjetivo = const Value.absent(),
+                Value<int?> puntoReposicion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductoUbicacionConfigCompanion(
+                productoId: productoId,
+                ubicacionId: ubicacionId,
+                stockMinimo: stockMinimo,
+                stockMaximo: stockMaximo,
+                stockObjetivo: stockObjetivo,
+                puntoReposicion: puntoReposicion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String productoId,
+                required String ubicacionId,
+                Value<int?> stockMinimo = const Value.absent(),
+                Value<int?> stockMaximo = const Value.absent(),
+                Value<int?> stockObjetivo = const Value.absent(),
+                Value<int?> puntoReposicion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductoUbicacionConfigCompanion.insert(
+                productoId: productoId,
+                ubicacionId: ubicacionId,
+                stockMinimo: stockMinimo,
+                stockMaximo: stockMaximo,
+                stockObjetivo: stockObjetivo,
+                puntoReposicion: puntoReposicion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ProductoUbicacionConfigTable,
+                    LocalProductoUbicacionConfig
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProductoUbicacionConfigTable,
+                    LocalProductoUbicacionConfig
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProductoUbicacionConfigTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductoUbicacionConfigTable,
+      LocalProductoUbicacionConfig,
+      $$ProductoUbicacionConfigTableFilterComposer,
+      $$ProductoUbicacionConfigTableOrderingComposer,
+      $$ProductoUbicacionConfigTableAnnotationComposer,
+      $$ProductoUbicacionConfigTableCreateCompanionBuilder,
+      $$ProductoUbicacionConfigTableUpdateCompanionBuilder,
+      (
+        LocalProductoUbicacionConfig,
+        BaseReferences<
+          _$AppDatabase,
+          $ProductoUbicacionConfigTable,
+          LocalProductoUbicacionConfig
+        >,
+      ),
+      LocalProductoUbicacionConfig,
+      PrefetchHooks Function()
+    >;
+typedef $$ProductoPosicionesTableCreateCompanionBuilder =
+    ProductoPosicionesCompanion Function({
+      required String id,
+      required String productoId,
+      required String ubicacionId,
+      required String posicion,
+      Value<int> rowid,
+    });
+typedef $$ProductoPosicionesTableUpdateCompanionBuilder =
+    ProductoPosicionesCompanion Function({
+      Value<String> id,
+      Value<String> productoId,
+      Value<String> ubicacionId,
+      Value<String> posicion,
+      Value<int> rowid,
+    });
+
+class $$ProductoPosicionesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductoPosicionesTable> {
+  $$ProductoPosicionesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ubicacionId => $composableBuilder(
+    column: $table.ubicacionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get posicion => $composableBuilder(
+    column: $table.posicion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProductoPosicionesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductoPosicionesTable> {
+  $$ProductoPosicionesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ubicacionId => $composableBuilder(
+    column: $table.ubicacionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get posicion => $composableBuilder(
+    column: $table.posicion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProductoPosicionesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductoPosicionesTable> {
+  $$ProductoPosicionesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ubicacionId => $composableBuilder(
+    column: $table.ubicacionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get posicion =>
+      $composableBuilder(column: $table.posicion, builder: (column) => column);
+}
+
+class $$ProductoPosicionesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductoPosicionesTable,
+          LocalProductoPosicion,
+          $$ProductoPosicionesTableFilterComposer,
+          $$ProductoPosicionesTableOrderingComposer,
+          $$ProductoPosicionesTableAnnotationComposer,
+          $$ProductoPosicionesTableCreateCompanionBuilder,
+          $$ProductoPosicionesTableUpdateCompanionBuilder,
+          (
+            LocalProductoPosicion,
+            BaseReferences<
+              _$AppDatabase,
+              $ProductoPosicionesTable,
+              LocalProductoPosicion
+            >,
+          ),
+          LocalProductoPosicion,
+          PrefetchHooks Function()
+        > {
+  $$ProductoPosicionesTableTableManager(
+    _$AppDatabase db,
+    $ProductoPosicionesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductoPosicionesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductoPosicionesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductoPosicionesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> productoId = const Value.absent(),
+                Value<String> ubicacionId = const Value.absent(),
+                Value<String> posicion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductoPosicionesCompanion(
+                id: id,
+                productoId: productoId,
+                ubicacionId: ubicacionId,
+                posicion: posicion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String productoId,
+                required String ubicacionId,
+                required String posicion,
+                Value<int> rowid = const Value.absent(),
+              }) => ProductoPosicionesCompanion.insert(
+                id: id,
+                productoId: productoId,
+                ubicacionId: ubicacionId,
+                posicion: posicion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductoPosicionesTable, LocalProductoPosicion>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProductoPosicionesTable,
+                    LocalProductoPosicion
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProductoPosicionesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductoPosicionesTable,
+      LocalProductoPosicion,
+      $$ProductoPosicionesTableFilterComposer,
+      $$ProductoPosicionesTableOrderingComposer,
+      $$ProductoPosicionesTableAnnotationComposer,
+      $$ProductoPosicionesTableCreateCompanionBuilder,
+      $$ProductoPosicionesTableUpdateCompanionBuilder,
+      (
+        LocalProductoPosicion,
+        BaseReferences<
+          _$AppDatabase,
+          $ProductoPosicionesTable,
+          LocalProductoPosicion
+        >,
+      ),
+      LocalProductoPosicion,
+      PrefetchHooks Function()
+    >;
+typedef $$ProductoCodigosTableCreateCompanionBuilder =
+    ProductoCodigosCompanion Function({
+      required String productoId,
+      required String codigo,
+      Value<int> rowid,
+    });
+typedef $$ProductoCodigosTableUpdateCompanionBuilder =
+    ProductoCodigosCompanion Function({
+      Value<String> productoId,
+      Value<String> codigo,
+      Value<int> rowid,
+    });
+
+class $$ProductoCodigosTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductoCodigosTable> {
+  $$ProductoCodigosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get codigo => $composableBuilder(
+    column: $table.codigo,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProductoCodigosTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductoCodigosTable> {
+  $$ProductoCodigosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get codigo => $composableBuilder(
+    column: $table.codigo,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProductoCodigosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductoCodigosTable> {
+  $$ProductoCodigosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get productoId => $composableBuilder(
+    column: $table.productoId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get codigo =>
+      $composableBuilder(column: $table.codigo, builder: (column) => column);
+}
+
+class $$ProductoCodigosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductoCodigosTable,
+          LocalProductoCodigo,
+          $$ProductoCodigosTableFilterComposer,
+          $$ProductoCodigosTableOrderingComposer,
+          $$ProductoCodigosTableAnnotationComposer,
+          $$ProductoCodigosTableCreateCompanionBuilder,
+          $$ProductoCodigosTableUpdateCompanionBuilder,
+          (
+            LocalProductoCodigo,
+            BaseReferences<
+              _$AppDatabase,
+              $ProductoCodigosTable,
+              LocalProductoCodigo
+            >,
+          ),
+          LocalProductoCodigo,
+          PrefetchHooks Function()
+        > {
+  $$ProductoCodigosTableTableManager(
+    _$AppDatabase db,
+    $ProductoCodigosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductoCodigosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductoCodigosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductoCodigosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> productoId = const Value.absent(),
+                Value<String> codigo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductoCodigosCompanion(
+                productoId: productoId,
+                codigo: codigo,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String productoId,
+                required String codigo,
+                Value<int> rowid = const Value.absent(),
+              }) => ProductoCodigosCompanion.insert(
+                productoId: productoId,
+                codigo: codigo,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductoCodigosTable, LocalProductoCodigo>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProductoCodigosTable,
+                    LocalProductoCodigo
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProductoCodigosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductoCodigosTable,
+      LocalProductoCodigo,
+      $$ProductoCodigosTableFilterComposer,
+      $$ProductoCodigosTableOrderingComposer,
+      $$ProductoCodigosTableAnnotationComposer,
+      $$ProductoCodigosTableCreateCompanionBuilder,
+      $$ProductoCodigosTableUpdateCompanionBuilder,
+      (
+        LocalProductoCodigo,
+        BaseReferences<
+          _$AppDatabase,
+          $ProductoCodigosTable,
+          LocalProductoCodigo
+        >,
+      ),
+      LocalProductoCodigo,
       PrefetchHooks Function()
     >;
 typedef $$StockTableCreateCompanionBuilder = StockCompanion Function({
@@ -4367,6 +6089,15 @@ class $AppDatabaseManager {
       $$ProductosTableTableManager(_db, _db.productos);
   $$ProductoPreciosTableTableManager get productoPrecios =>
       $$ProductoPreciosTableTableManager(_db, _db.productoPrecios);
+  $$ProductoUbicacionConfigTableTableManager get productoUbicacionConfig =>
+      $$ProductoUbicacionConfigTableTableManager(
+        _db,
+        _db.productoUbicacionConfig,
+      );
+  $$ProductoPosicionesTableTableManager get productoPosiciones =>
+      $$ProductoPosicionesTableTableManager(_db, _db.productoPosiciones);
+  $$ProductoCodigosTableTableManager get productoCodigos =>
+      $$ProductoCodigosTableTableManager(_db, _db.productoCodigos);
   $$StockTableTableManager get stock =>
       $$StockTableTableManager(_db, _db.stock);
   $$CatalogSyncInfoTableTableManager get catalogSyncInfo =>

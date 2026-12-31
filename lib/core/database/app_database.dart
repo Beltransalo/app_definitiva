@@ -68,12 +68,14 @@ class CatalogPrice {
     required this.productoId,
     required this.desde,
     required this.precioMicros,
+    this.etiqueta,
   });
 
   final String id;
   final String productoId;
   final int desde;
   final int precioMicros;
+  final String? etiqueta;
 }
 
 class CatalogStock {
@@ -88,6 +90,48 @@ class CatalogStock {
   final int cantidad;
 }
 
+class CatalogProductConfig {
+  const CatalogProductConfig({
+    required this.productoId,
+    required this.ubicacionId,
+    this.stockMinimo,
+    this.stockMaximo,
+    this.stockObjetivo,
+    this.puntoReposicion,
+  });
+
+  final String productoId;
+  final String ubicacionId;
+  final int? stockMinimo;
+  final int? stockMaximo;
+  final int? stockObjetivo;
+  final int? puntoReposicion;
+}
+
+class CatalogPosition {
+  const CatalogPosition({
+    required this.id,
+    required this.productoId,
+    required this.ubicacionId,
+    required this.posicion,
+  });
+
+  final String id;
+  final String productoId;
+  final String ubicacionId;
+  final String posicion;
+}
+
+class CatalogProductCode {
+  const CatalogProductCode({
+    required this.productoId,
+    required this.codigo,
+  });
+
+  final String productoId;
+  final String codigo;
+}
+
 class CatalogData {
   const CatalogData({
     this.ubicaciones = const [],
@@ -95,6 +139,9 @@ class CatalogData {
     this.productos = const [],
     this.precios = const [],
     this.stock = const [],
+    this.configs = const [],
+    this.posiciones = const [],
+    this.codigos = const [],
   });
 
   final List<CatalogLocation> ubicaciones;
@@ -102,6 +149,9 @@ class CatalogData {
   final List<CatalogProduct> productos;
   final List<CatalogPrice> precios;
   final List<CatalogStock> stock;
+  final List<CatalogProductConfig> configs;
+  final List<CatalogPosition> posiciones;
+  final List<CatalogProductCode> codigos;
 }
 
 class ProductSearchResult {
@@ -178,9 +228,43 @@ class ProductoPrecios extends Table {
   TextColumn get productoId => text()();
   IntColumn get desde => integer()();
   IntColumn get precioMicros => integer()();
+  TextColumn get etiqueta => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalProductoUbicacionConfig')
+class ProductoUbicacionConfig extends Table {
+  TextColumn get productoId => text()();
+  TextColumn get ubicacionId => text()();
+  IntColumn get stockMinimo => integer().nullable()();
+  IntColumn get stockMaximo => integer().nullable()();
+  IntColumn get stockObjetivo => integer().nullable()();
+  IntColumn get puntoReposicion => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {productoId, ubicacionId};
+}
+
+@DataClassName('LocalProductoPosicion')
+class ProductoPosiciones extends Table {
+  TextColumn get id => text()();
+  TextColumn get productoId => text()();
+  TextColumn get ubicacionId => text()();
+  TextColumn get posicion => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalProductoCodigo')
+class ProductoCodigos extends Table {
+  TextColumn get productoId => text()();
+  TextColumn get codigo => text()();
+
+  @override
+  Set<Column> get primaryKey => {codigo};
 }
 
 @DataClassName('LocalStock')
@@ -209,6 +293,9 @@ class CatalogSyncInfo extends Table {
     Categorias,
     Productos,
     ProductoPrecios,
+    ProductoUbicacionConfig,
+    ProductoPosiciones,
+    ProductoCodigos,
     Stock,
     CatalogSyncInfo,
   ],
@@ -218,7 +305,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'app_definitiva'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -231,6 +318,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(productoPrecios);
             await m.createTable(stock);
             await m.createTable(catalogSyncInfo);
+          }
+          if (from < 3) {
+            await m.createTable(productoUbicacionConfig);
+            await m.createTable(productoPosiciones);
+            await m.createTable(productoCodigos);
+          }
+          if (from == 2) {
+            await m.addColumn(productoPrecios, productoPrecios.etiqueta);
           }
         },
       );
@@ -275,6 +370,9 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> replaceCatalog(String userId, CatalogData data) async {
     await transaction(() async {
+      await delete(productoCodigos).go();
+      await delete(productoPosiciones).go();
+      await delete(productoUbicacionConfig).go();
       await delete(productoPrecios).go();
       await delete(stock).go();
       await delete(productos).go();
@@ -332,6 +430,40 @@ class AppDatabase extends _$AppDatabase {
                 productoId: Value(item.productoId),
                 desde: Value(item.desde),
                 precioMicros: Value(item.precioMicros),
+                etiqueta: Value(item.etiqueta),
+              ),
+          ]);
+        }
+        if (data.configs.isNotEmpty) {
+          batch.insertAll(productoUbicacionConfig, [
+            for (final item in data.configs)
+              ProductoUbicacionConfigCompanion(
+                productoId: Value(item.productoId),
+                ubicacionId: Value(item.ubicacionId),
+                stockMinimo: Value(item.stockMinimo),
+                stockMaximo: Value(item.stockMaximo),
+                stockObjetivo: Value(item.stockObjetivo),
+                puntoReposicion: Value(item.puntoReposicion),
+              ),
+          ]);
+        }
+        if (data.posiciones.isNotEmpty) {
+          batch.insertAll(productoPosiciones, [
+            for (final item in data.posiciones)
+              ProductoPosicionesCompanion(
+                id: Value(item.id),
+                productoId: Value(item.productoId),
+                ubicacionId: Value(item.ubicacionId),
+                posicion: Value(item.posicion),
+              ),
+          ]);
+        }
+        if (data.codigos.isNotEmpty) {
+          batch.insertAll(productoCodigos, [
+            for (final item in data.codigos)
+              ProductoCodigosCompanion(
+                productoId: Value(item.productoId),
+                codigo: Value(item.codigo),
               ),
           ]);
         }
@@ -371,12 +503,20 @@ class AppDatabase extends _$AppDatabase {
       return const [];
     }
     final normalized = normalizeSearchText(raw);
+    final codeRows = await (select(productoCodigos)
+          ..where((table) => table.codigo.like('%$raw%')))
+        .get();
+    final codeProductIds = codeRows.map((row) => row.productoId).toSet().toList();
     final rows = await (select(productos)
-          ..where(
-            (table) =>
+          ..where((table) {
+            final byText =
                 table.busqueda.like('%$normalized%') |
-                table.codigoBarras.like('%$raw%'),
-          )
+                table.codigoBarras.like('%$raw%');
+            if (codeProductIds.isEmpty) {
+              return byText;
+            }
+            return byText | table.id.isIn(codeProductIds);
+          })
           ..orderBy([
             (table) => OrderingTerm(expression: table.nombre),
           ]))
@@ -406,6 +546,7 @@ class AppDatabase extends _$AppDatabase {
               productoId: row.productoId,
               desde: row.desde,
               precioMicros: row.precioMicros,
+              etiqueta: row.etiqueta,
             ),
           );
     }

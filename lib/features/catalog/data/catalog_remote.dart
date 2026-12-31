@@ -35,6 +35,18 @@ class SupabaseCatalogRemote implements CatalogRemote {
       'stock',
       orderBy: const ['producto_id', 'ubicacion_id'],
     );
+    final config = await _fetchTable(
+      'producto_ubicacion_config',
+      orderBy: const ['producto_id', 'ubicacion_id'],
+    );
+    final posiciones = await _fetchTable(
+      'producto_posiciones',
+      orderBy: const ['id'],
+    );
+    final codigos = await _fetchTable(
+      'producto_codigos',
+      orderBy: const ['codigo'],
+    );
 
     return CatalogData(
       ubicaciones: [
@@ -79,6 +91,7 @@ class SupabaseCatalogRemote implements CatalogRemote {
             productoId: row['producto_id'] as String? ?? '',
             desde: _asInt(row['desde']),
             precioMicros: _asInt(row['precio_micros']),
+            etiqueta: _asString(row['etiqueta']),
           ),
       ],
       stock: [
@@ -87,6 +100,33 @@ class SupabaseCatalogRemote implements CatalogRemote {
             productoId: row['producto_id'] as String? ?? '',
             ubicacionId: row['ubicacion_id'] as String? ?? '',
             cantidad: _asInt(row['cantidad']),
+          ),
+      ],
+      configs: [
+        for (final row in config)
+          CatalogProductConfig(
+            productoId: row['producto_id'] as String? ?? '',
+            ubicacionId: row['ubicacion_id'] as String? ?? '',
+            stockMinimo: _asNullableInt(row['stock_minimo']),
+            stockMaximo: _asNullableInt(row['stock_maximo']),
+            stockObjetivo: _asNullableInt(row['stock_objetivo']),
+            puntoReposicion: _asNullableInt(row['punto_reposicion']),
+          ),
+      ],
+      posiciones: [
+        for (final row in posiciones)
+          CatalogPosition(
+            id: row['id'] as String? ?? '',
+            productoId: row['producto_id'] as String? ?? '',
+            ubicacionId: row['ubicacion_id'] as String? ?? '',
+            posicion: row['posicion'] as String? ?? '',
+          ),
+      ],
+      codigos: [
+        for (final row in codigos)
+          CatalogProductCode(
+            productoId: row['producto_id'] as String? ?? '',
+            codigo: row['codigo'] as String? ?? '',
           ),
       ],
     );
@@ -146,6 +186,16 @@ class SupabaseCatalogRemote implements CatalogRemote {
       return value.toInt();
     }
     return int.tryParse('$value') ?? 0;
+  }
+
+  int? _asNullableInt(Object? value) {
+    if (value == null) {
+      return null;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    return int.tryParse('$value');
   }
 
   bool _asBool(Object? value) {
