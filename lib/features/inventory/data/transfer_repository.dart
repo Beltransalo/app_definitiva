@@ -78,11 +78,13 @@ class TransferProductStock {
     required this.controlaVencimiento,
     this.stockByLocation = const {},
     this.originLots = const [],
+    this.rackByLocation = const {},
   });
 
   final bool controlaVencimiento;
   final Map<String, int> stockByLocation;
   final List<TransferLot> originLots;
+  final Map<String, String> rackByLocation;
 }
 
 class TransferLine {
@@ -173,6 +175,20 @@ TransferReason? suggestReason(
   return null;
 }
 
+/// Solo la devolución a almacén puede mover lotes vencidos (igual que el SQL).
+bool allowsExpired(TransferReason reason) {
+  return reason.codigo == 'devolucion_almacen';
+}
+
+/// Para pedir confirmación antes de registrar.
+bool includesExpired(TransferRequest request, DateTime today) {
+  final todayDate = _dateOnly(today);
+  return request.lineas.any((line) {
+    final fecha = line.fechaVencimiento;
+    return fecha != null && _parseDate(fecha).isBefore(todayDate);
+  });
+}
+
 DateTime _dateOnly(DateTime value) {
   return DateTime(value.year, value.month, value.day);
 }
@@ -188,15 +204,17 @@ DateTime _parseDate(String value) {
 List<TransferLot> allocateFefo(
   List<TransferLot> lots,
   int cantidad,
-  DateTime today,
-) {
+  DateTime today, {
+  bool includeExpired = false,
+}) {
   if (cantidad <= 0) return const [];
   final todayDate = _dateOnly(today);
   final candidates = lots
       .where(
         (lot) =>
             lot.cantidad > 0 &&
-            !_parseDate(lot.fechaVencimiento).isBefore(todayDate),
+            (includeExpired ||
+                !_parseDate(lot.fechaVencimiento).isBefore(todayDate)),
       )
       .toList()
     ..sort((a, b) {
@@ -229,8 +247,9 @@ List<TransferLot> allocateFefo(
 int availableQuantity(
   TransferProductStock stock,
   String origenId,
-  DateTime today,
-) {
+  DateTime today, {
+  bool includeExpired = false,
+}) {
   if (!stock.controlaVencimiento) {
     return stock.stockByLocation[origenId] ?? 0;
   }
@@ -238,7 +257,8 @@ int availableQuantity(
   var total = 0;
   for (final lot in stock.originLots) {
     if (lot.cantidad > 0 &&
-        !_parseDate(lot.fechaVencimiento).isBefore(todayDate)) {
+        (includeExpired ||
+            !_parseDate(lot.fechaVencimiento).isBefore(todayDate))) {
       total += lot.cantidad;
     }
   }
@@ -262,7 +282,13 @@ TransferRequest buildTransferRequest({
   if (cantidad <= 0) {
     throw const TransferRepositoryException(TransferErrorKind.invalid);
   }
-  final available = availableQuantity(stock, origenId, today);
+  final includeExpired = allowsExpired(motivo);
+  final available = availableQuantity(
+    stock,
+    origenId,
+    today,
+    includeExpired: includeExpired,
+  );
   if (cantidad > available) {
     throw const TransferRepositoryException(
       TransferErrorKind.insufficientStock,
@@ -290,7 +316,12 @@ TransferRequest buildTransferRequest({
       ),
     );
   } else {
-    final allocated = allocateFefo(stock.originLots, cantidad, today);
+    final allocated = allocateFefo(
+      stock.originLots,
+      cantidad,
+      today,
+      includeExpired: includeExpired,
+    );
     if (allocated.isEmpty) {
       throw const TransferRepositoryException(
         TransferErrorKind.insufficientStock,
@@ -443,7 +474,18 @@ class SupabaseTransferRepository implements TransferRepository {
           );
         }
       }
+      final positionRows = await _client
+          .from('producto_posiciones')
+          .select('ubicacion_id, posicion')
+          .eq('empresa_id', empresaId)
+          .eq('producto_id', productoId);
+      final rackByLocation = <String, String>{
+        for (final row in _rows(positionRows))
+          row['ubicacion_id'] as String? ?? '':
+              row['posicion'] as String? ?? '',
+      };
       return TransferProductStock(
+        rackByLocation: Map.unmodifiable(rackByLocation),
         controlaVencimiento: controlaVencimiento,
         stockByLocation: Map.unmodifiable(stockByLocation),
         originLots: List.unmodifiable(lots),

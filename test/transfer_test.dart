@@ -223,4 +223,32 @@ void main() {
       ),
     );
   });
+
+  test('los vencidos solo salen con devolución a almacén', () {
+    const stock = TransferProductStock(
+      controlaVencimiento: true,
+      originLots: [
+        TransferLot(
+          fechaVencimiento: '2026-01-10',
+          codigoLote: 'V',
+          cantidad: 2,
+        ),
+      ],
+    );
+    final today = DateTime(2026, 1, 15);
+    TransferRequest build(TransferReason motivo) => buildTransferRequest(
+      productoId: 'prod-1',
+      cantidad: 2,
+      stock: stock,
+      motivo: motivo,
+      origenId: 'origen',
+      destinoId: 'destino',
+      today: today,
+    );
+
+    expect(() => build(_reasons.first), throwsA(isA<TransferRepositoryException>()));
+    final request = build(_reasons[1]);
+    expect(request.lineas.single.codigoLote, 'V');
+    expect(includesExpired(request, today), isTrue);
+  });
 }
