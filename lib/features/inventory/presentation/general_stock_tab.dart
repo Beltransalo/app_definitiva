@@ -32,6 +32,7 @@ class GeneralStockTab extends StatelessWidget {
     required this.onNameChanged,
     required this.onSkuChanged,
     required this.onGenerateSku,
+    required this.photoBytes,
     required this.onPhotoTap,
     required this.onCameraTap,
     required this.onGenerateBarcode,
@@ -74,6 +75,7 @@ class GeneralStockTab extends StatelessWidget {
   final ValueChanged<String> onNameChanged;
   final ValueChanged<String> onSkuChanged;
   final VoidCallback onGenerateSku;
+  final Uint8List? photoBytes;
   final VoidCallback onPhotoTap;
   final VoidCallback onCameraTap;
   final VoidCallback onGenerateBarcode;
@@ -162,24 +164,68 @@ class GeneralStockTab extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: cs.outline, width: 1.5),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.camera_alt_outlined,
-                              color: cs.primary,
-                              size: 22,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.productPhotoAdd,
-                              style: tt.labelSmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
+                        child: photoBytes != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.memory(
+                                      photoBytes!,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (context, error, stack) =>
+                                          Center(
+                                            child: Icon(
+                                              Icons.image_not_supported_outlined,
+                                              color: cs.onSurfaceVariant,
+                                              size: 22,
+                                            ),
+                                          ),
+                                    ),
+                                    Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 3,
+                                          horizontal: 2,
+                                        ),
+                                        color: cs.inverseSurface.withAlpha(
+                                          0xCC,
+                                        ),
+                                        child: Text(
+                                          l10n.productPhotoChange,
+                                          textAlign: TextAlign.center,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: tt.labelSmall?.copyWith(
+                                            color: cs.onInverseSurface,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.camera_alt_outlined,
+                                    color: cs.primary,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.productPhotoAdd,
+                                    style: tt.labelSmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                     const SizedBox(width: 12),

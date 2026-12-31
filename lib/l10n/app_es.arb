@@ -142,6 +142,17 @@
       "code": { "type": "String" }
     }
   },
+  "productPhotoSheetTitle": "Imagen del producto",
+  "productPhotoTake": "Tomar foto",
+  "productPhotoGallery": "Galería",
+  "productPhotoRemove": "Quitar imagen actual",
+  "productPhotoChange": "Cambiar",
+  "productPhotoInvalid": "La foto debe ser JPG, PNG o WEBP y pesar máximo 2 MB.",
+  "productPhotoPickError": "No se pudo abrir la cámara o la galería. Revisa el permiso.",
+  "productPhotoUploadTitle": "El producto se guardó",
+  "productPhotoUploadError": "No se pudo subir la foto.",
+  "productPhotoRetry": "Reintentar",
+  "productPhotoSkip": "Seguir sin foto",
   "productCategoryLabel": "Categoría",
   "productSubcategoryLabel": "Subcategoría",
   "productNoCategory": "Sin categoría",

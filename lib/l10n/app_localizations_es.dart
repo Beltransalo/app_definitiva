@@ -412,6 +412,41 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get productPhotoSheetTitle => 'Imagen del producto';
+
+  @override
+  String get productPhotoTake => 'Tomar foto';
+
+  @override
+  String get productPhotoGallery => 'Galería';
+
+  @override
+  String get productPhotoRemove => 'Quitar imagen actual';
+
+  @override
+  String get productPhotoChange => 'Cambiar';
+
+  @override
+  String get productPhotoInvalid =>
+      'La foto debe ser JPG, PNG o WEBP y pesar máximo 2 MB.';
+
+  @override
+  String get productPhotoPickError =>
+      'No se pudo abrir la cámara o la galería. Revisa el permiso.';
+
+  @override
+  String get productPhotoUploadTitle => 'El producto se guardó';
+
+  @override
+  String get productPhotoUploadError => 'No se pudo subir la foto.';
+
+  @override
+  String get productPhotoRetry => 'Reintentar';
+
+  @override
+  String get productPhotoSkip => 'Seguir sin foto';
+
+  @override
   String get productCategoryLabel => 'Categoría';
 
   @override

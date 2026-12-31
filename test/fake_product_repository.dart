@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:app_definitiva/features/inventory/data/product_repository.dart';
 
 class FakeProductRepository implements ProductRepository {
@@ -48,9 +50,13 @@ class FakeProductRepository implements ProductRepository {
   Object? saveError;
   Object? createCategoryError;
   Object? generateBarcodeError;
+  Object? uploadPhotoError;
+  bool failFirstUploadPhoto = false;
+  int uploadPhotoCount = 0;
 
   final List<String> calls = [];
   final List<Map<String, dynamic>> saveCalls = [];
+  final List<Map<String, dynamic>> uploadPhotoCalls = [];
   final List<Map<String, dynamic>> savedProducts = [];
   String? lastEmpresaId;
   String? lastUbicacionId;
@@ -129,5 +135,28 @@ class FakeProductRepository implements ProductRepository {
       throw saveError!;
     }
     savedProducts.add(Map<String, dynamic>.from(product));
+  }
+
+  @override
+  Future<void> uploadPhoto({
+    required String empresaId,
+    required String productId,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    calls.add('uploadPhoto');
+    uploadPhotoCount++;
+    uploadPhotoCalls.add({
+      'empresaId': empresaId,
+      'productId': productId,
+      'bytes': bytes,
+      'contentType': contentType,
+    });
+    if (uploadPhotoError != null) {
+      throw uploadPhotoError!;
+    }
+    if (failFirstUploadPhoto && uploadPhotoCount == 1) {
+      throw Exception('upload failed');
+    }
   }
 }

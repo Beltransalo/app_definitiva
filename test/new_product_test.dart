@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:app_definitiva/core/theme/app_theme.dart';
 import 'package:app_definitiva/features/company/data/company_repository.dart';
+import 'package:app_definitiva/features/inventory/data/product_photo.dart';
 import 'package:app_definitiva/features/inventory/data/product_repository.dart';
 import 'package:app_definitiva/features/inventory/presentation/barcode_scanner_sheet.dart';
 import 'package:app_definitiva/features/inventory/presentation/inventory_screen.dart';
@@ -15,11 +18,14 @@ Widget _app({
   required FakeProductRepository repository,
   required Widget home,
   Future<String?> Function(BuildContext)? scanner,
+  Future<Uint8List?> Function(bool fromCamera)? photoPicker,
 }) {
   return ProviderScope(
     overrides: [
       productRepositoryProvider.overrideWithValue(repository),
       if (scanner != null) barcodeScannerProvider.overrideWithValue(scanner),
+      if (photoPicker != null)
+        photoPickerProvider.overrideWithValue(photoPicker),
     ],
     child: MaterialApp(
       locale: const Locale('es'),
@@ -36,11 +42,13 @@ Future<void> _pumpNewProduct(
   FakeProductRepository repository, {
   String locationType = 'tienda',
   Future<String?> Function(BuildContext)? scanner,
+  Future<Uint8List?> Function(bool fromCamera)? photoPicker,
 }) async {
   await tester.pumpWidget(
     _app(
       repository: repository,
       scanner: scanner,
+      photoPicker: photoPicker,
       home: NewProductScreen(locationType: locationType),
     ),
   );
@@ -781,5 +789,104 @@ void main() {
       find.byKey(const Key('barcodeField')),
     );
     expect(barcodeField.controller?.text, '7771234567890');
+  });
+
+  testWidgets('elegir de Galería y guardar sube la foto del producto', (
+    tester,
+  ) async {
+    final repository = FakeProductRepository();
+    final jpegBytes = Uint8List.fromList([
+      0xFF,
+      0xD8,
+      0xFF,
+      0xE0,
+      0x00,
+      0x10,
+    ]);
+    bool? pickedFromCamera;
+    await _pumpNewProduct(
+      tester,
+      repository,
+      photoPicker: (fromCamera) async {
+        pickedFromCamera = fromCamera;
+        return jpegBytes;
+      },
+    );
+
+    await _tapVisible(tester, find.byKey(const Key('photoBox')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Galería'));
+    await tester.pumpAndSettle();
+    expect(pickedFromCamera, isFalse);
+
+    await tester.enterText(
+      find.byKey(const Key('productNameField')),
+      'Producto con foto',
+    );
+    await tester.enterText(
+      find.byKey(const Key('productSkuField')),
+      'SKU-FOTO',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('saveProductButton')));
+    await tester.pumpAndSettle();
+
+    expect(repository.savedProducts, hasLength(1));
+    final productId = repository.savedProducts.single['id'];
+    expect(repository.uploadPhotoCalls, hasLength(1));
+    final upload = repository.uploadPhotoCalls.single;
+    expect(upload['empresaId'], 'empresa-1');
+    expect(upload['productId'], productId);
+    expect(upload['contentType'], 'image/jpeg');
+    expect(upload['bytes'], jpegBytes);
+  });
+
+  testWidgets('si falla la subida permite reintentar sin guardar de nuevo', (
+    tester,
+  ) async {
+    final repository = FakeProductRepository()..failFirstUploadPhoto = true;
+    final jpegBytes = Uint8List.fromList([
+      0xFF,
+      0xD8,
+      0xFF,
+      0xE0,
+      0x00,
+      0x10,
+    ]);
+    await _pumpNewProduct(
+      tester,
+      repository,
+      photoPicker: (_) async => jpegBytes,
+    );
+
+    await _tapVisible(tester, find.byKey(const Key('photoBox')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Galería'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('productNameField')),
+      'Producto con foto',
+    );
+    await tester.enterText(
+      find.byKey(const Key('productSkuField')),
+      'SKU-FOTO',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('saveProductButton')));
+    await tester.pump(); await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('El producto se guardó'), findsOneWidget);
+    expect(find.text('No se pudo subir la foto.'), findsOneWidget);
+    expect(repository.uploadPhotoCalls, hasLength(1));
+    expect(repository.saveCalls, hasLength(1));
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No se pudo subir la foto.'), findsNothing);
+    expect(repository.uploadPhotoCalls, hasLength(2));
+    expect(repository.saveCalls, hasLength(1));
+    expect(repository.savedProducts, hasLength(1));
   });
 }

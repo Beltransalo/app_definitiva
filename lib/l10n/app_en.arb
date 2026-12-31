@@ -142,6 +142,17 @@
       "code": { "type": "String" }
     }
   },
+  "productPhotoSheetTitle": "Product image",
+  "productPhotoTake": "Take photo",
+  "productPhotoGallery": "Gallery",
+  "productPhotoRemove": "Remove current image",
+  "productPhotoChange": "Change",
+  "productPhotoInvalid": "Photo must be JPG, PNG or WEBP, up to 2 MB.",
+  "productPhotoPickError": "Could not open camera or gallery. Check the permission.",
+  "productPhotoUploadTitle": "Product saved",
+  "productPhotoUploadError": "The photo could not be uploaded.",
+  "productPhotoRetry": "Retry",
+  "productPhotoSkip": "Continue without photo",
   "productCategoryLabel": "Category",
   "productSubcategoryLabel": "Subcategory",
   "productNoCategory": "No category",

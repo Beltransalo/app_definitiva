@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -87,6 +89,13 @@ abstract class ProductRepository {
     required String ubicacionId,
     required String operacionId,
     required Map<String, dynamic> product,
+  });
+
+  Future<void> uploadPhoto({
+    required String empresaId,
+    required String productId,
+    required Uint8List bytes,
+    required String contentType,
   });
 }
 
@@ -230,6 +239,36 @@ class SupabaseProductRepository implements ProductRepository {
           'p_productos': buildProductRows(product),
         },
       );
+    } catch (error) {
+      throw _toException(error);
+    }
+  }
+
+  @override
+  Future<void> uploadPhoto({
+    required String empresaId,
+    required String productId,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    try {
+      final path = '$empresaId/$productId/foto';
+      await _client.storage
+          .from('productos')
+          .uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: contentType, upsert: true),
+          );
+      final rows = await _client
+          .from('productos')
+          .update({'foto_ruta': path})
+          .eq('id', productId)
+          .eq('empresa_id', empresaId)
+          .select('id');
+      if (_rows(rows).isEmpty) {
+        throw const ProductRepositoryException(ProductErrorKind.unknown);
+      }
     } catch (error) {
       throw _toException(error);
     }

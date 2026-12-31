@@ -860,6 +860,72 @@ abstract class AppLocalizations {
   /// **'Código escaneado: {code}'**
   String productScannerDone(String code);
 
+  /// No description provided for @productPhotoSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen del producto'**
+  String get productPhotoSheetTitle;
+
+  /// No description provided for @productPhotoTake.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get productPhotoTake;
+
+  /// No description provided for @productPhotoGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Galería'**
+  String get productPhotoGallery;
+
+  /// No description provided for @productPhotoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar imagen actual'**
+  String get productPhotoRemove;
+
+  /// No description provided for @productPhotoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get productPhotoChange;
+
+  /// No description provided for @productPhotoInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto debe ser JPG, PNG o WEBP y pesar máximo 2 MB.'**
+  String get productPhotoInvalid;
+
+  /// No description provided for @productPhotoPickError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la cámara o la galería. Revisa el permiso.'**
+  String get productPhotoPickError;
+
+  /// No description provided for @productPhotoUploadTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto se guardó'**
+  String get productPhotoUploadTitle;
+
+  /// No description provided for @productPhotoUploadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo subir la foto.'**
+  String get productPhotoUploadError;
+
+  /// No description provided for @productPhotoRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get productPhotoRetry;
+
+  /// No description provided for @productPhotoSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir sin foto'**
+  String get productPhotoSkip;
+
   /// No description provided for @productCategoryLabel.
   ///
   /// In es, this message translates to:

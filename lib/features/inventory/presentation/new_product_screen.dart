@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,10 +8,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/catalog_sync.dart';
 import '../../company/data/company_repository.dart';
+import '../data/product_payload.dart';
+import '../data/product_photo.dart';
 import '../data/product_repository.dart';
 import 'advanced_tab.dart';
 import 'barcode_scanner_sheet.dart';
 import 'general_stock_tab.dart';
+import 'photo_sheet.dart';
 import 'prices_tab.dart';
 
 enum _SaveMode { saveProduct, saveSameData, saveBlank }
@@ -55,6 +59,7 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
   String? _nameError;
   String? _skuError;
   String? _barcodeError;
+  Uint8List? _photo;
 
   String? _empresaId;
   String? _categoryId;
@@ -209,6 +214,88 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
 
   void _showComingSoon() {
     _showSnackMessage(AppLocalizations.of(context).navComingSoon);
+  }
+
+  Future<void> _pickPhoto() async {
+    final action = await showProductPhotoSheet(
+      context,
+      hasPhoto: _photo != null,
+    );
+    if (action == null || !mounted) return;
+    if (action == ProductPhotoAction.remove) {
+      setState(() => _photo = null);
+      return;
+    }
+    final fromCamera = action == ProductPhotoAction.camera;
+    Uint8List? bytes;
+    try {
+      bytes = await ref.read(photoPickerProvider)(fromCamera);
+    } catch (_) {
+      if (!mounted) return;
+      _showSnackMessage(
+        AppLocalizations.of(context).productPhotoPickError,
+      );
+      return;
+    }
+    if (!mounted) return;
+    if (bytes == null) return;
+    if (photoContentType(bytes) == null || bytes.length > maxPhotoBytes) {
+      _showSnackMessage(AppLocalizations.of(context).productPhotoInvalid);
+      return;
+    }
+    setState(() => _photo = bytes);
+  }
+
+  Future<void> _uploadPhotoToProducts({
+    required String empresaId,
+    required List<String> productIds,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    final repository = ref.read(productRepositoryProvider);
+    var pending = List<String>.from(productIds);
+    while (pending.isNotEmpty) {
+      final failed = <String>[];
+      for (final productId in pending) {
+        try {
+          await repository.uploadPhoto(
+            empresaId: empresaId,
+            productId: productId,
+            bytes: bytes,
+            contentType: contentType,
+          );
+        } catch (_) {
+          failed.add(productId);
+        }
+      }
+      if (failed.isEmpty) return;
+      if (!mounted) return;
+      pending = failed;
+      final l10n = AppLocalizations.of(context);
+      final retry = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: Text(l10n.productPhotoUploadTitle),
+            content: Text(l10n.productPhotoUploadError),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.productPhotoSkip),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.productPhotoRetry),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (retry != true) return;
+    }
   }
 
   Future<void> _scanBarcode() async {
@@ -913,18 +1000,36 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
       product['activo'] = _active;
     }
 
+    final photo = _photo;
+    final empresaId = _data!.empresaId;
     setState(() {
       _saving = true;
       _formError = null;
     });
     try {
       await ref.read(productRepositoryProvider).saveProduct(
-        empresaId: _data!.empresaId,
+        empresaId: empresaId,
         ubicacionId: _data!.ubicacionId,
         operacionId: _operationId,
         product: product,
       );
       if (!mounted) return;
+      if (photo != null) {
+        final contentType = photoContentType(photo);
+        if (contentType != null) {
+          final productIds = [
+            for (final row in buildProductRows(product))
+              row['id'] as String,
+          ];
+          await _uploadPhotoToProducts(
+            empresaId: empresaId,
+            productIds: productIds,
+            bytes: photo,
+            contentType: contentType,
+          );
+          if (!mounted) return;
+        }
+      }
       ref.invalidate(catalogSyncProvider);
       final currentL10n = AppLocalizations.of(context);
       _showSnackMessage(
@@ -956,6 +1061,7 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
     _skuController.clear();
     _barcodeController.clear();
     _barcodes = [];
+    _photo = null;
     _nameError = null;
     _skuError = null;
     _barcodeError = null;
@@ -1398,10 +1504,11 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
                   categories: _categories,
                   suppliers: _suppliers,
                   positions: _positions,
+                  photoBytes: _photo,
                   onNameChanged: _onNameChanged,
                   onSkuChanged: _onSkuChanged,
                   onGenerateSku: _generateSku,
-                  onPhotoTap: _showComingSoon,
+                  onPhotoTap: _pickPhoto,
                   onCameraTap: _scanBarcode,
                   onGenerateBarcode: _generateBarcode,
                   onBarcodeChanged: _onBarcodeChanged,

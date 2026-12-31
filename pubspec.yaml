@@ -45,6 +45,7 @@ dependencies:
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   mobile_scanner: 7.5.1
+  image_picker: ^1.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

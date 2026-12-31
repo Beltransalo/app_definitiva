@@ -411,6 +411,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get productPhotoSheetTitle => 'Product image';
+
+  @override
+  String get productPhotoTake => 'Take photo';
+
+  @override
+  String get productPhotoGallery => 'Gallery';
+
+  @override
+  String get productPhotoRemove => 'Remove current image';
+
+  @override
+  String get productPhotoChange => 'Change';
+
+  @override
+  String get productPhotoInvalid =>
+      'Photo must be JPG, PNG or WEBP, up to 2 MB.';
+
+  @override
+  String get productPhotoPickError =>
+      'Could not open camera or gallery. Check the permission.';
+
+  @override
+  String get productPhotoUploadTitle => 'Product saved';
+
+  @override
+  String get productPhotoUploadError => 'The photo could not be uploaded.';
+
+  @override
+  String get productPhotoRetry => 'Retry';
+
+  @override
+  String get productPhotoSkip => 'Continue without photo';
+
+  @override
   String get productCategoryLabel => 'Category';
 
   @override
