@@ -251,6 +251,70 @@ void main() {
     );
   });
 
+  test('buildInventoryList elige la ubicación por id y respalda a la primera', () {
+    final catalog = _catalog();
+
+    final chosen = buildInventoryList(
+      catalog,
+      'tienda',
+      const InventoryCosts(canView: false),
+      ubicacionId: 'loc-t2',
+    );
+    expect(chosen.ubicacionId, 'loc-t2');
+    expect(
+      chosen.ubicaciones.map((location) => location.id).toList(),
+      ['loc-t1', 'loc-t2'],
+    );
+    final chosenNormal = chosen.items.firstWhere(
+      (item) => item.id == 'p-normal',
+    );
+    expect(chosenNormal.cantidad, 100);
+    expect(chosenNormal.stockMinimo, 99);
+    expect(chosenNormal.posicion, 'Depósito');
+
+    for (final invalidId in ['loc-vieja', 'no-existe']) {
+      final fallback = buildInventoryList(
+        catalog,
+        'tienda',
+        const InventoryCosts(canView: false),
+        ubicacionId: invalidId,
+      );
+      expect(fallback.ubicacionId, 'loc-t1');
+      expect(
+        fallback.items
+            .firstWhere((item) => item.id == 'p-normal')
+            .cantidad,
+        10,
+      );
+    }
+
+    final wrongType = buildInventoryList(
+      catalog,
+      'tienda',
+      const InventoryCosts(canView: false),
+      ubicacionId: 'loc-a',
+    );
+    expect(wrongType.ubicacionId, 'loc-t1');
+  });
+
+  test('groupByAisle agrupa por inicial en mayúscula y deja sin posición al final', () {
+    const items = [
+      InventoryItem(id: '1', nombre: 'Uno', posicion: 'estante A'),
+      InventoryItem(id: '2', nombre: 'Dos'),
+      InventoryItem(id: '3', nombre: 'Tres', posicion: 'Bodega'),
+      InventoryItem(id: '4', nombre: 'Cuatro', posicion: '  '),
+      InventoryItem(id: '5', nombre: 'Cinco', posicion: 'Anaquel'),
+    ];
+
+    final groups = groupByAisle(items);
+
+    expect(groups.keys.toList(), ['A', 'B', 'E', null]);
+    expect(groups['A']!.map((item) => item.id).toList(), ['5']);
+    expect(groups['B']!.map((item) => item.id).toList(), ['3']);
+    expect(groups['E']!.map((item) => item.id).toList(), ['1']);
+    expect(groups[null]!.map((item) => item.id).toList(), ['2', '4']);
+  });
+
   test('filterInventoryItems busca por texto, código extra, posición y filtros', () {
     final inventory = buildInventoryList(
       _catalog(),

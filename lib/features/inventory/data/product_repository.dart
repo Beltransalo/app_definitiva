@@ -74,7 +74,10 @@ class ProductFormData {
 }
 
 abstract class ProductRepository {
-  Future<ProductFormData> loadFormData({required String tipoUbicacion});
+  Future<ProductFormData> loadFormData({
+    required String tipoUbicacion,
+    String? ubicacionId,
+  });
 
   Future<String> generateBarcode({required String empresaId});
 
@@ -107,6 +110,7 @@ class SupabaseProductRepository implements ProductRepository {
   @override
   Future<ProductFormData> loadFormData({
     required String tipoUbicacion,
+    String? ubicacionId,
   }) async {
     try {
       final user = _client.auth.currentUser;
@@ -125,18 +129,23 @@ class SupabaseProductRepository implements ProductRepository {
         throw const ProductRepositoryException(ProductErrorKind.forbidden);
       }
       final rol = (memberRow?['rol'] as String?) ?? 'administrador';
-      final locationRow = await _client
+      final locationQuery = _client
           .from('ubicaciones')
           .select('id, nombre')
           .eq('empresa_id', empresaId)
           .eq('tipo', tipoUbicacion)
-          .eq('activa', true)
-          .order('nombre')
-          .limit(1)
-          .maybeSingle();
-      final ubicacionId = locationRow?['id'] as String?;
+          .eq('activa', true);
+      final locationRow = ubicacionId != null
+          ? await locationQuery
+                .eq('id', ubicacionId)
+                .maybeSingle()
+          : await locationQuery
+                .order('nombre')
+                .limit(1)
+                .maybeSingle();
+      final idUbicacion = locationRow?['id'] as String?;
       final ubicacionNombre = locationRow?['nombre'] as String? ?? '';
-      if (ubicacionId == null) {
+      if (idUbicacion == null) {
         throw const ProductRepositoryException(ProductErrorKind.unknown);
       }
       final categoryRows = await _client
@@ -154,7 +163,7 @@ class SupabaseProductRepository implements ProductRepository {
       final positionRows = await _client
           .from('producto_posiciones')
           .select('posicion')
-          .eq('ubicacion_id', ubicacionId);
+          .eq('ubicacion_id', idUbicacion);
       final positions = <String>{};
       for (final row in _rows(positionRows)) {
         final value = row['posicion'];
@@ -165,7 +174,7 @@ class SupabaseProductRepository implements ProductRepository {
       final sortedPositions = positions.toList()..sort();
       return ProductFormData(
         empresaId: empresaId,
-        ubicacionId: ubicacionId,
+        ubicacionId: idUbicacion,
         ubicacionNombre: ubicacionNombre,
         categorias: _rows(categoryRows)
             .map(ProductCategory.fromMap)

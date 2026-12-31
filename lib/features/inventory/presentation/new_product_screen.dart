@@ -20,9 +20,15 @@ import 'prices_tab.dart';
 enum _SaveMode { saveProduct, saveSameData, saveBlank }
 
 class NewProductScreen extends ConsumerStatefulWidget {
-  const NewProductScreen({super.key, required this.locationType, this.role});
+  const NewProductScreen({
+    super.key,
+    required this.locationType,
+    this.ubicacionId,
+    this.role,
+  });
 
   final String locationType;
+  final String? ubicacionId;
   final String? role;
 
   @override
@@ -156,7 +162,10 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
     try {
       final data = await ref
           .read(productRepositoryProvider)
-          .loadFormData(tipoUbicacion: widget.locationType);
+          .loadFormData(
+            tipoUbicacion: widget.locationType,
+            ubicacionId: widget.ubicacionId,
+          );
       if (!mounted) return;
       setState(() {
         _data = data;

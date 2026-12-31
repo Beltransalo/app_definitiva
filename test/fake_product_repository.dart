@@ -41,6 +41,7 @@ class FakeProductRepository implements ProductRepository {
 
   final Map<String, String> locationNames;
   List<ProductCategory> categories;
+  String? lastRequestedUbicacionId;
   final List<ProductSupplier> suppliers;
   final Map<String, List<String>> positions;
   String generateBarcodeResult;
@@ -66,18 +67,23 @@ class FakeProductRepository implements ProductRepository {
   @override
   Future<ProductFormData> loadFormData({
     required String tipoUbicacion,
+    String? ubicacionId,
   }) async {
     calls.add('loadFormData:$tipoUbicacion');
+    lastRequestedUbicacionId = ubicacionId;
     if (loadError != null) {
       throw loadError!;
     }
+    final defaultUbicacionId = tipoUbicacion == 'almacen'
+        ? 'ubicacion-almacen'
+        : 'ubicacion-tienda';
     return ProductFormData(
       empresaId: 'empresa-1',
-      ubicacionId: tipoUbicacion == 'almacen'
-          ? 'ubicacion-almacen'
-          : 'ubicacion-tienda',
+      ubicacionId: ubicacionId ?? defaultUbicacionId,
       ubicacionNombre:
-          locationNames[tipoUbicacion] ?? 'Ubicación de prueba',
+          locationNames[ubicacionId] ??
+          locationNames[tipoUbicacion] ??
+          'Ubicación de prueba',
       categorias: List<ProductCategory>.from(categories),
       proveedores: List<ProductSupplier>.from(suppliers),
       posiciones: List<String>.from(positions[tipoUbicacion] ?? const []),

@@ -52,12 +52,16 @@ class InventoryList {
     this.categorias = const [],
     this.puedeVerCostos = false,
     this.valorCostoCentavos,
+    this.ubicaciones = const [],
+    this.ubicacionId,
   });
 
   final List<InventoryItem> items;
   final List<CatalogCategory> categorias;
   final bool puedeVerCostos;
   final int? valorCostoCentavos;
+  final List<CatalogLocation> ubicaciones;
+  final String? ubicacionId;
 }
 
 class InventoryCosts {
@@ -70,14 +74,25 @@ class InventoryCosts {
 InventoryList buildInventoryList(
   CatalogData data,
   String tipoUbicacion,
-  InventoryCosts costs,
-) {
+  InventoryCosts costs, {
+  String? ubicacionId,
+}) {
   final locations =
       data.ubicaciones
           .where((item) => item.activa && item.tipo == tipoUbicacion)
           .toList()
         ..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
-  final locationId = locations.isEmpty ? null : locations.first.id;
+  CatalogLocation? requested;
+  if (ubicacionId != null) {
+    for (final location in locations) {
+      if (location.id == ubicacionId) {
+        requested = location;
+        break;
+      }
+    }
+  }
+  final locationId =
+      requested?.id ?? (locations.isEmpty ? null : locations.first.id);
 
   final categoryNames = {
     for (final category in data.categorias) category.id: category.nombre,
@@ -182,7 +197,30 @@ InventoryList buildInventoryList(
     categorias: List.unmodifiable(rootCategories),
     puedeVerCostos: canViewCosts,
     valorCostoCentavos: valorCostoCentavos,
+    ubicaciones: List.unmodifiable(locations),
+    ubicacionId: locationId,
   );
+}
+
+Map<String?, List<InventoryItem>> groupByAisle(List<InventoryItem> items) {
+  final groups = <String, List<InventoryItem>>{};
+  final withoutPosition = <InventoryItem>[];
+  for (final item in items) {
+    final position = item.posicion?.trim() ?? '';
+    if (position.isEmpty) {
+      withoutPosition.add(item);
+      continue;
+    }
+    final key = position.substring(0, 1).toUpperCase();
+    groups.putIfAbsent(key, () => []).add(item);
+  }
+  final sortedKeys = groups.keys.toList()..sort();
+  final result = <String?, List<InventoryItem>>{};
+  for (final key in sortedKeys) {
+    result[key] = List.unmodifiable(groups[key]!);
+  }
+  result[null] = List.unmodifiable(withoutPosition);
+  return result;
 }
 
 List<InventoryItem> filterInventoryItems(
@@ -333,9 +371,24 @@ final inventoryCostsProvider = Provider<InventoryCostsSource>((ref) {
   );
 });
 
+class SelectedWarehouseNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? ubicacionId) => state = ubicacionId;
+}
+
+final selectedWarehouseProvider =
+    NotifierProvider<SelectedWarehouseNotifier, String?>(
+      SelectedWarehouseNotifier.new,
+    );
+
 final inventoryListProvider = FutureProvider.autoDispose
     .family<InventoryList, String>((ref, tipoUbicacion) async {
       await ref.watch(catalogSyncProvider.future);
+      final selectedWarehouseId = tipoUbicacion == 'almacen'
+          ? ref.watch(selectedWarehouseProvider)
+          : null;
       final CatalogData data;
       if (kIsWeb) {
         final remote = ref.watch(inventoryCatalogRemoteProvider);
@@ -354,5 +407,10 @@ final inventoryListProvider = FutureProvider.autoDispose
       }
       final costsSource = ref.watch(inventoryCostsProvider);
       final costs = await costsSource.fetchCosts();
-      return buildInventoryList(data, tipoUbicacion, costs);
+      return buildInventoryList(
+        data,
+        tipoUbicacion,
+        costs,
+        ubicacionId: selectedWarehouseId,
+      );
     }, retry: (_, _) => null);
