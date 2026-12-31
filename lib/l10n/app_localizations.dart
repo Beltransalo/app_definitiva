@@ -1813,6 +1813,192 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El stock de la variante debe ser un entero mayor o igual a 0.'**
   String get productVariantStockInvalid;
+
+  /// No description provided for @inventoryFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get inventoryFilterAll;
+
+  /// No description provided for @inventoryFilterLowStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock bajo'**
+  String get inventoryFilterLowStock;
+
+  /// No description provided for @inventoryFilterOutOfStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotados'**
+  String get inventoryFilterOutOfStock;
+
+  /// No description provided for @inventoryStatNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} normales'**
+  String inventoryStatNormal(int count);
+
+  /// No description provided for @inventoryStatLowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por reponer'**
+  String get inventoryStatLowHint;
+
+  /// No description provided for @inventoryStatOutHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin stock'**
+  String get inventoryStatOutHint;
+
+  /// No description provided for @inventoryFloorValueLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor en piso (Tienda):'**
+  String get inventoryFloorValueLabel;
+
+  /// No description provided for @inventoryCostWord.
+  ///
+  /// In es, this message translates to:
+  /// **'costo'**
+  String get inventoryCostWord;
+
+  /// No description provided for @inventoryValueMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'—'**
+  String get inventoryValueMissing;
+
+  /// No description provided for @inventoryToolScan.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear'**
+  String get inventoryToolScan;
+
+  /// No description provided for @inventoryToolCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo'**
+  String get inventoryToolCount;
+
+  /// No description provided for @inventoryToolTransfer.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferir'**
+  String get inventoryToolTransfer;
+
+  /// No description provided for @inventoryToolHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get inventoryToolHistory;
+
+  /// No description provided for @inventorySearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre, SKU o bin...'**
+  String get inventorySearchHint;
+
+  /// No description provided for @inventoryClearSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get inventoryClearSearch;
+
+  /// No description provided for @inventoryViewCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista tarjetas'**
+  String get inventoryViewCards;
+
+  /// No description provided for @inventoryViewTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista tabla'**
+  String get inventoryViewTable;
+
+  /// No description provided for @inventoryBinLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Bin {position}'**
+  String inventoryBinLabel(String position);
+
+  /// No description provided for @inventoryStatusNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get inventoryStatusNormal;
+
+  /// No description provided for @inventoryStatusLow.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock bajo'**
+  String get inventoryStatusLow;
+
+  /// No description provided for @inventoryStatusOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get inventoryStatusOut;
+
+  /// No description provided for @inventoryPriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get inventoryPriceLabel;
+
+  /// No description provided for @inventoryNoPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin precio'**
+  String get inventoryNoPrice;
+
+  /// No description provided for @inventoryCostSeparator.
+  ///
+  /// In es, this message translates to:
+  /// **'· {cost}'**
+  String inventoryCostSeparator(String cost);
+
+  /// No description provided for @inventoryStockLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Existencias'**
+  String get inventoryStockLabel;
+
+  /// No description provided for @inventoryStockValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} uds (Res: {reserved})'**
+  String inventoryStockValue(int count, int reserved);
+
+  /// No description provided for @inventoryKardex.
+  ///
+  /// In es, this message translates to:
+  /// **'Kardex'**
+  String get inventoryKardex;
+
+  /// No description provided for @inventoryEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get inventoryEdit;
+
+  /// No description provided for @inventoryAdjust.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar'**
+  String get inventoryAdjust;
+
+  /// No description provided for @inventoryEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get inventoryEmptyTitle;
+
+  /// No description provided for @inventoryEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajusta el filtro o la búsqueda.'**
+  String get inventoryEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

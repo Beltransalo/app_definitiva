@@ -315,5 +315,57 @@
   "productQuickButtonQtyDuplicate": "No puede haber botones de venta rápida con la misma cantidad.",
   "productStockLevelInvalid": "Los niveles de stock deben ser números enteros mayores o iguales a 0.",
   "productVariantPriceInvalid": "El precio o costo de la variante no es válido.",
-  "productVariantStockInvalid": "El stock de la variante debe ser un entero mayor o igual a 0."
+  "productVariantStockInvalid": "El stock de la variante debe ser un entero mayor o igual a 0.",
+  "inventoryFilterAll": "Todos",
+  "inventoryFilterLowStock": "Stock bajo",
+  "inventoryFilterOutOfStock": "Agotados",
+  "inventoryStatNormal": "{count} normales",
+  "@inventoryStatNormal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "inventoryStatLowHint": "Por reponer",
+  "inventoryStatOutHint": "Sin stock",
+  "inventoryFloorValueLabel": "Valor en piso (Tienda):",
+  "inventoryCostWord": "costo",
+  "inventoryValueMissing": "—",
+  "inventoryToolScan": "Escanear",
+  "inventoryToolCount": "Conteo",
+  "inventoryToolTransfer": "Transferir",
+  "inventoryToolHistory": "Historial",
+  "inventorySearchHint": "Buscar por nombre, SKU o bin...",
+  "inventoryClearSearch": "Limpiar búsqueda",
+  "inventoryViewCards": "Vista tarjetas",
+  "inventoryViewTable": "Vista tabla",
+  "inventoryBinLabel": "Bin {position}",
+  "@inventoryBinLabel": {
+    "placeholders": {
+      "position": { "type": "String" }
+    }
+  },
+  "inventoryStatusNormal": "Normal",
+  "inventoryStatusLow": "Stock bajo",
+  "inventoryStatusOut": "Agotado",
+  "inventoryPriceLabel": "Precio",
+  "inventoryNoPrice": "Sin precio",
+  "inventoryCostSeparator": "· {cost}",
+  "@inventoryCostSeparator": {
+    "placeholders": {
+      "cost": { "type": "String" }
+    }
+  },
+  "inventoryStockLabel": "Existencias",
+  "inventoryStockValue": "{count} uds (Res: {reserved})",
+  "@inventoryStockValue": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "reserved": { "type": "int" }
+    }
+  },
+  "inventoryKardex": "Kardex",
+  "inventoryEdit": "Editar",
+  "inventoryAdjust": "Ajustar",
+  "inventoryEmptyTitle": "Sin resultados",
+  "inventoryEmptyMessage": "Ajusta el filtro o la búsqueda."
 }

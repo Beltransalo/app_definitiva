@@ -2,6 +2,7 @@ import 'package:app_definitiva/features/auth/data/auth_repository.dart';
 import 'package:app_definitiva/features/company/data/company_repository.dart';
 import 'package:app_definitiva/features/company/presentation/home_screen.dart';
 import 'package:app_definitiva/features/company/presentation/side_menu.dart';
+import 'package:app_definitiva/features/inventory/data/inventory_list.dart';
 import 'package:app_definitiva/l10n/app_localizations.dart';
 import 'package:app_definitiva/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,9 @@ Widget _app(FakeAuthRepository auth, FakeCompanyRepository company) {
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
       companyRepositoryProvider.overrideWithValue(company),
+      inventoryListProvider.overrideWith(
+        (ref, tipo) async => const InventoryList(),
+      ),
     ],
     child: const MyApp(),
   );
@@ -79,7 +83,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('almacenero ve botones de nuevo producto en Inventario', (
+  testWidgets('almacenero ve Nuevo producto y Almacén en Inventario', (
     tester,
   ) async {
     final auth = FakeAuthRepository(signedIn: true);
@@ -91,8 +95,10 @@ void main() {
     await _pumpRoute(tester);
     final l10n = _l10n(tester);
 
-    expect(find.text(l10n.inventoryNewInStore), findsOneWidget);
-    expect(find.text(l10n.inventoryNewInWarehouse), findsOneWidget);
+    expect(find.text(l10n.productNewTitle), findsOneWidget);
+    expect(find.text(l10n.navWarehouse), findsOneWidget);
+    expect(find.byKey(const Key('newInStoreButton')), findsNothing);
+    expect(find.byKey(const Key('newInWarehouseButton')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

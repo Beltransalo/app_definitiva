@@ -355,19 +355,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         repository: repository,
-        home: Scaffold(
-          body: InventoryScreen(membership: _membership('administrador')),
-        ),
+        home: NewProductScreen(locationType: 'almacen'),
       ),
     );
     await tester.pumpAndSettle();
-    final l10n = _l10nOf(tester, InventoryScreen);
-
-    expect(find.text(l10n.inventoryNewInStore), findsOneWidget);
-    expect(find.text(l10n.inventoryNewInWarehouse), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('newInWarehouseButton')));
-    await tester.pumpAndSettle();
+    final l10n = _l10nOf(tester, NewProductScreen);
 
     expect(find.byType(NewProductScreen), findsOneWidget);
     expect(

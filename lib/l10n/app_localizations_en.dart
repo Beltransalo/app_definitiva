@@ -916,4 +916,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get productVariantStockInvalid =>
       'Variant stock must be a whole number greater than or equal to 0.';
+
+  @override
+  String get inventoryFilterAll => 'All';
+
+  @override
+  String get inventoryFilterLowStock => 'Low stock';
+
+  @override
+  String get inventoryFilterOutOfStock => 'Out of stock';
+
+  @override
+  String inventoryStatNormal(int count) {
+    return '$count normal';
+  }
+
+  @override
+  String get inventoryStatLowHint => 'To restock';
+
+  @override
+  String get inventoryStatOutHint => 'No stock';
+
+  @override
+  String get inventoryFloorValueLabel => 'Floor value (Store):';
+
+  @override
+  String get inventoryCostWord => 'cost';
+
+  @override
+  String get inventoryValueMissing => '—';
+
+  @override
+  String get inventoryToolScan => 'Scan';
+
+  @override
+  String get inventoryToolCount => 'Count';
+
+  @override
+  String get inventoryToolTransfer => 'Transfer';
+
+  @override
+  String get inventoryToolHistory => 'History';
+
+  @override
+  String get inventorySearchHint => 'Search by name, SKU or bin...';
+
+  @override
+  String get inventoryClearSearch => 'Clear search';
+
+  @override
+  String get inventoryViewCards => 'Card view';
+
+  @override
+  String get inventoryViewTable => 'Table view';
+
+  @override
+  String inventoryBinLabel(String position) {
+    return 'Bin $position';
+  }
+
+  @override
+  String get inventoryStatusNormal => 'Normal';
+
+  @override
+  String get inventoryStatusLow => 'Low stock';
+
+  @override
+  String get inventoryStatusOut => 'Out of stock';
+
+  @override
+  String get inventoryPriceLabel => 'Price';
+
+  @override
+  String get inventoryNoPrice => 'No price';
+
+  @override
+  String inventoryCostSeparator(String cost) {
+    return '· $cost';
+  }
+
+  @override
+  String get inventoryStockLabel => 'Stock';
+
+  @override
+  String inventoryStockValue(int count, int reserved) {
+    return '$count units (Res: $reserved)';
+  }
+
+  @override
+  String get inventoryKardex => 'Kardex';
+
+  @override
+  String get inventoryEdit => 'Edit';
+
+  @override
+  String get inventoryAdjust => 'Adjust';
+
+  @override
+  String get inventoryEmptyTitle => 'No results';
+
+  @override
+  String get inventoryEmptyMessage => 'Adjust the filter or search.';
 }

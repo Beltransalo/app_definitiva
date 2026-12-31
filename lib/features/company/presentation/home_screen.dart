@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../catalog/data/catalog_sync.dart';
 import '../../inventory/presentation/inventory_screen.dart';
+import '../../inventory/presentation/warehouse_screen.dart';
 import '../data/company_repository.dart';
 import 'bottom_nav_bar.dart';
 import 'side_menu.dart';
@@ -88,6 +89,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final l10n = AppLocalizations.of(context);
     final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
     final currentTab = HomeTab.values[_tabIndex];
+    final role = membership.role.toLowerCase();
+    final canManageInventory =
+        role == 'administrador' || role == 'almacenero';
 
     return PopScope(
       canPop: !_menuOpen,
@@ -139,6 +143,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         title: Text(
                           homeTabLabel(l10n, currentTab),
                         ),
+                        actions: [
+                          if (currentTab == HomeTab.inventory &&
+                              canManageInventory)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: TextButton.icon(
+                                key: const Key('warehouseButton'),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const WarehouseScreen(),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.warehouse_outlined),
+                                label: Text(l10n.navWarehouse),
+                              ),
+                            ),
+                        ],
                       ),
                       body: IndexedStack(
                         index: _tabIndex,

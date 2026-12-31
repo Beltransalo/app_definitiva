@@ -315,5 +315,57 @@
   "productQuickButtonQtyDuplicate": "There cannot be quick sale buttons with the same quantity.",
   "productStockLevelInvalid": "Stock levels must be whole numbers greater than or equal to 0.",
   "productVariantPriceInvalid": "Variant price or cost is not valid.",
-  "productVariantStockInvalid": "Variant stock must be a whole number greater than or equal to 0."
+  "productVariantStockInvalid": "Variant stock must be a whole number greater than or equal to 0.",
+  "inventoryFilterAll": "All",
+  "inventoryFilterLowStock": "Low stock",
+  "inventoryFilterOutOfStock": "Out of stock",
+  "inventoryStatNormal": "{count} normal",
+  "@inventoryStatNormal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "inventoryStatLowHint": "To restock",
+  "inventoryStatOutHint": "No stock",
+  "inventoryFloorValueLabel": "Floor value (Store):",
+  "inventoryCostWord": "cost",
+  "inventoryValueMissing": "—",
+  "inventoryToolScan": "Scan",
+  "inventoryToolCount": "Count",
+  "inventoryToolTransfer": "Transfer",
+  "inventoryToolHistory": "History",
+  "inventorySearchHint": "Search by name, SKU or bin...",
+  "inventoryClearSearch": "Clear search",
+  "inventoryViewCards": "Card view",
+  "inventoryViewTable": "Table view",
+  "inventoryBinLabel": "Bin {position}",
+  "@inventoryBinLabel": {
+    "placeholders": {
+      "position": { "type": "String" }
+    }
+  },
+  "inventoryStatusNormal": "Normal",
+  "inventoryStatusLow": "Low stock",
+  "inventoryStatusOut": "Out of stock",
+  "inventoryPriceLabel": "Price",
+  "inventoryNoPrice": "No price",
+  "inventoryCostSeparator": "· {cost}",
+  "@inventoryCostSeparator": {
+    "placeholders": {
+      "cost": { "type": "String" }
+    }
+  },
+  "inventoryStockLabel": "Stock",
+  "inventoryStockValue": "{count} units (Res: {reserved})",
+  "@inventoryStockValue": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "reserved": { "type": "int" }
+    }
+  },
+  "inventoryKardex": "Kardex",
+  "inventoryEdit": "Edit",
+  "inventoryAdjust": "Adjust",
+  "inventoryEmptyTitle": "No results",
+  "inventoryEmptyMessage": "Adjust the filter or search."
 }

@@ -920,4 +920,105 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get productVariantStockInvalid =>
       'El stock de la variante debe ser un entero mayor o igual a 0.';
+
+  @override
+  String get inventoryFilterAll => 'Todos';
+
+  @override
+  String get inventoryFilterLowStock => 'Stock bajo';
+
+  @override
+  String get inventoryFilterOutOfStock => 'Agotados';
+
+  @override
+  String inventoryStatNormal(int count) {
+    return '$count normales';
+  }
+
+  @override
+  String get inventoryStatLowHint => 'Por reponer';
+
+  @override
+  String get inventoryStatOutHint => 'Sin stock';
+
+  @override
+  String get inventoryFloorValueLabel => 'Valor en piso (Tienda):';
+
+  @override
+  String get inventoryCostWord => 'costo';
+
+  @override
+  String get inventoryValueMissing => '—';
+
+  @override
+  String get inventoryToolScan => 'Escanear';
+
+  @override
+  String get inventoryToolCount => 'Conteo';
+
+  @override
+  String get inventoryToolTransfer => 'Transferir';
+
+  @override
+  String get inventoryToolHistory => 'Historial';
+
+  @override
+  String get inventorySearchHint => 'Buscar por nombre, SKU o bin...';
+
+  @override
+  String get inventoryClearSearch => 'Limpiar búsqueda';
+
+  @override
+  String get inventoryViewCards => 'Vista tarjetas';
+
+  @override
+  String get inventoryViewTable => 'Vista tabla';
+
+  @override
+  String inventoryBinLabel(String position) {
+    return 'Bin $position';
+  }
+
+  @override
+  String get inventoryStatusNormal => 'Normal';
+
+  @override
+  String get inventoryStatusLow => 'Stock bajo';
+
+  @override
+  String get inventoryStatusOut => 'Agotado';
+
+  @override
+  String get inventoryPriceLabel => 'Precio';
+
+  @override
+  String get inventoryNoPrice => 'Sin precio';
+
+  @override
+  String inventoryCostSeparator(String cost) {
+    return '· $cost';
+  }
+
+  @override
+  String get inventoryStockLabel => 'Existencias';
+
+  @override
+  String inventoryStockValue(int count, int reserved) {
+    return '$count uds (Res: $reserved)';
+  }
+
+  @override
+  String get inventoryKardex => 'Kardex';
+
+  @override
+  String get inventoryEdit => 'Editar';
+
+  @override
+  String get inventoryAdjust => 'Ajustar';
+
+  @override
+  String get inventoryEmptyTitle => 'Sin resultados';
+
+  @override
+  String get inventoryEmptyMessage => 'Ajusta el filtro o la búsqueda.';
 }
