@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="es" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Historial General</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Montserrat', 'system-ui', 'sans-serif'] } } }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', system-ui, sans-serif; }
+    body { margin: 0; padding: 0; background-color: #F8FAFC; color: #0F172A; }
+    html.dark body { background-color: #0A0D12; color: #F1F5F9; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tap-48 { min-width: 48px; min-height: 48px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-[884px] w-full overflow-hidden flex justify-center bg-[#F8FAFC] dark:bg-[#0A0D12]" data-stitch-vh="h-[884px]===h-screen">
+  <div class="w-full max-w-[390px] h-full flex flex-col bg-[#F8FAFC] dark:bg-[#0A0D12] relative shadow-2xl overflow-hidden">
+    <!-- Status bar -->
+    <div class="h-7 px-6 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-[#FFFFFF] dark:bg-[#121821] shrink-0">
+      <span class="tabular-nums">14:58</span>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery-charging" class="w-4 h-4"></i>
+      </div>
+    </div>
+
+    <!-- Unified Header -->
+    <header class="bg-[#FFFFFF] dark:bg-[#121821] border-b border-[#E2E8F0] dark:border-[#243044] px-2 h-16 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1 min-w-0 flex-1">
+        <button type="button" onclick="showToast(&#39;Volviendo a Inventario&#39;)" class="tap-48 flex items-center justify-center rounded-xl text-[#0F172A] dark:text-[#F1F5F9] shrink-0" aria-label="Cerrar">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-[20px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-none truncate">Historial general</h1>
+          <p id="globalHistorySub" class="text-[11px] text-[#1D4ED8] dark:text-[#60A5FA] font-semibold mt-1 truncate">Solo: Tienda Central</p>
+        </div>
+      </div>
+      <span id="globalHistoryCountBadge" class="mr-2 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">0 mov.</span>
+    </header>
+
+    <!-- Search + Scope + Filters -->
+    <div class="shrink-0 bg-[#FFFFFF] dark:bg-[#121821] border-b border-[#E2E8F0] dark:border-[#243044] px-3 py-2.5 space-y-2">
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+        <button type="button" id="btnScopeStore" onclick="setScope(&#39;Tienda Central&#39;)" class="h-7 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] shadow-sm">Tienda Central</button>
+        <button type="button" id="btnScopeWh" onclick="setScope(&#39;Almacén Principal&#39;)" class="h-7 rounded-lg text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300">Almacén Principal</button>
+      </div>
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="globalHistorySearch" type="text" oninput="globalHistoryState.query=this.value; render();" placeholder="Buscar producto, SKU, usuario o nota..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]">
+      </div>
+      <div id="globalHistoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+    </div>
+
+    <!-- List -->
+    <main id="globalHistoryList" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-2"></main>
+
+    <!-- Toast -->
+    <div id="toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute left-1/2 -translate-x-1/2 bottom-6 z-50 bg-[#0F172A] dark:bg-white text-white dark:text-slate-900 px-3.5 py-2 rounded-full text-[11px] font-semibold shadow-xl whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    function makeThumb(bgHex, label, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="${bgHex}"/><text x="50" y="48" font-size="38" text-anchor="middle" dominant-baseline="middle">${emoji}</text><text x="50" y="84" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="rgba(255,255,255,0.92)" text-anchor="middle">${label}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const entries = [
+      { product: { name: 'Quinua Real Orgánica 1kg', sku: 'ALI-QUI-001', photo: makeThumb('#0E7490', 'QUINUA', '🌾') }, type: 'Venta', delta: -3, date: 'Hoy · 14:22', user: 'Ana G.', location: 'Tienda Central', note: 'Ticket POS #0841' },
+      { product: { name: 'Aceite Vegetal Fino 900ml', sku: 'ALI-ACE-002', photo: makeThumb('#B45309', 'ACEITE', '🫙') }, type: 'Transferencia', delta: 10, date: 'Hoy · 11:05', user: 'Carlos M.', location: 'Tienda Central', note: 'TRF-0013 · Recepción desde Almacén Principal' },
+      { product: { name: 'Café Molido Yungas 500g', sku: 'BEB-CAF-003', photo: makeThumb('#7C2D12', 'CAFÉ', '☕') }, type: 'Ajuste', delta: -1, date: 'Ayer · 18:40', user: 'Carlos M.', location: 'Tienda Central', note: 'Envase dañado en exhibición' },
+      { product: { name: 'Aceite Vegetal Fino 900ml', sku: 'ALI-ACE-002', photo: makeThumb('#B45309', 'ACEITE', '🫙') }, type: 'Transferencia', delta: -10, date: 'Hoy · 11:05', user: 'Carlos M.', location: 'Almacén Principal', note: 'TRF-0013 · Envío a Tienda Central' },
+      { product: { name: 'Quinua Real Orgánica 1kg', sku: 'ALI-QUI-001', photo: makeThumb('#0E7490', 'QUINUA', '🌾') }, type: 'Compra', delta: 30, date: 'Ayer · 09:15', user: 'Luis R.', location: 'Almacén Principal', note: 'Ingreso proveedor Andina' },
+      { product: { name: 'Detergente Líquido 2L', sku: 'LIM-DET-004', photo: makeThumb('#1D4ED8', 'DETERG.', '🧴') }, type: 'Creación', delta: 28, date: '28 Dic · 16:00', user: 'Luis R.', location: 'Almacén Principal', note: 'Alta inicial en Pasillo 3' }
+    ];
+
+    const globalHistoryState = { activeLocation: 'Tienda Central', filter: 'Todos', query: '' };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 2000);
+    }
+
+    function setScope(loc) {
+      globalHistoryState.activeLocation = loc;
+      render();
+    }
+
+    function render() {
+      const loc = globalHistoryState.activeLocation;
+      document.getElementById('globalHistorySub').textContent = `Solo: ${loc}`;
+
+      const actCls = 'h-7 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-[#0F172A] text-[#1D4ED8] dark:text-[#60A5FA] shadow-sm';
+      const inactCls = 'h-7 rounded-lg text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300';
+      document.getElementById('btnScopeStore').className = loc === 'Tienda Central' ? actCls : inactCls;
+      document.getElementById('btnScopeWh').className = loc === 'Almacén Principal' ? actCls : inactCls;
+
+      const filterDefs = [
+        { key: 'Todos', label: 'Todos' },
+        { key: 'Venta', label: 'Ventas' },
+        { key: 'Transferencia', label: 'Transferencias' },
+        { key: 'Compra', label: 'Compras' },
+        { key: 'Ajuste', label: 'Ajustes' },
+        { key: 'Creación', label: 'Altas' }
+      ];
+
+      document.getElementById('globalHistoryFilters').innerHTML = filterDefs.map(f => {
+        const active = globalHistoryState.filter === f.key;
+        return `<button type="button" onclick="globalHistoryState.filter='${f.key}'; render();" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${active ? 'bg-[#2563EB] text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${f.label}</button>`;
+      }).join('');
+
+      const q = globalHistoryState.query.trim().toLowerCase();
+      const filtered = entries.filter(item => {
+        if (item.location !== loc) return false;
+        const matchType = globalHistoryState.filter === 'Todos' || item.type === globalHistoryState.filter;
+        const matchQ = !q || `${item.product.name} ${item.product.sku} ${item.user} ${item.note}`.toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+
+      document.getElementById('globalHistoryCountBadge').textContent = `${filtered.length} mov.`;
+      document.getElementById('globalHistoryList').innerHTML = filtered.length ? filtered.map(h => {
+        const deltaText = h.delta > 0 ? `+${h.delta}` : `${h.delta}`;
+        const deltaCls = h.delta > 0
+          ? 'text-[#166534] dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/20'
+          : 'text-[#B91C1C] dark:text-rose-400 bg-rose-100 dark:bg-rose-500/20';
+        return `
+          <div class="bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+            <img src="${h.product.photo}" alt="${h.product.name}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-[#1D4ED8] dark:text-[#60A5FA]">${h.type}</span>
+                <span class="text-[10px] text-[#475569] dark:text-[#94A3B8]">${h.date}</span>
+              </div>
+              <div class="text-[12px] font-bold text-slate-900 dark:text-white truncate mt-0.5">${h.product.name}</div>
+              <div class="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5">${h.user} · ${h.note}</div>
+            </div>
+            <span class="px-2 py-1 rounded-lg text-[12px] font-bold tabular-nums shrink-0 ${deltaCls}">${deltaText}</span>
+          </div>
+        `;
+      }).join('') : `<div class="text-center py-10 text-[12px] text-[#475569] dark:text-[#94A3B8]">No hay movimientos con este filtro en ${loc}.</div>`;
+
+      lucide.createIcons();
+    }
+
+    render();
+  </script>
+
+
+</body></html>
