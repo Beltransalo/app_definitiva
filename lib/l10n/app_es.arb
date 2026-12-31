@@ -132,6 +132,16 @@
   "productRemoveBarcode": "Quitar código",
   "productBarcodeInvalid": "El código de barras debe tener entre 8 y 14 dígitos.",
   "productBarcodeDuplicate": "Ese código ya está agregado.",
+  "productScannerTitle": "Escanear código de barras",
+  "productScannerHint": "Apunta la cámara al código de barras",
+  "productScannerError": "No se pudo usar la cámara. Revisa el permiso o escribe el código.",
+  "productScannerClose": "Cerrar escáner",
+  "productScannerDone": "Código escaneado: {code}",
+  "@productScannerDone": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
   "productCategoryLabel": "Categoría",
   "productSubcategoryLabel": "Subcategoría",
   "productNoCategory": "Sin categoría",

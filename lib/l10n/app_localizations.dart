@@ -830,6 +830,36 @@ abstract class AppLocalizations {
   /// **'Ese código ya está agregado.'**
   String get productBarcodeDuplicate;
 
+  /// No description provided for @productScannerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear código de barras'**
+  String get productScannerTitle;
+
+  /// No description provided for @productScannerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta la cámara al código de barras'**
+  String get productScannerHint;
+
+  /// No description provided for @productScannerError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo usar la cámara. Revisa el permiso o escribe el código.'**
+  String get productScannerError;
+
+  /// No description provided for @productScannerClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar escáner'**
+  String get productScannerClose;
+
+  /// No description provided for @productScannerDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Código escaneado: {code}'**
+  String productScannerDone(String code);
+
   /// No description provided for @productCategoryLabel.
   ///
   /// In es, this message translates to:

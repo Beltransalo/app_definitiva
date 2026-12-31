@@ -132,6 +132,16 @@
   "productRemoveBarcode": "Remove code",
   "productBarcodeInvalid": "Barcode must be 8 to 14 digits.",
   "productBarcodeDuplicate": "That code is already added.",
+  "productScannerTitle": "Scan barcode",
+  "productScannerHint": "Point the camera at the barcode",
+  "productScannerError": "Camera unavailable. Check the permission or type the code.",
+  "productScannerClose": "Close scanner",
+  "productScannerDone": "Scanned code: {code}",
+  "@productScannerDone": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
   "productCategoryLabel": "Category",
   "productSubcategoryLabel": "Subcategory",
   "productNoCategory": "No category",

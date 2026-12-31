@@ -1,6 +1,7 @@
 import 'package:app_definitiva/core/theme/app_theme.dart';
 import 'package:app_definitiva/features/company/data/company_repository.dart';
 import 'package:app_definitiva/features/inventory/data/product_repository.dart';
+import 'package:app_definitiva/features/inventory/presentation/barcode_scanner_sheet.dart';
 import 'package:app_definitiva/features/inventory/presentation/inventory_screen.dart';
 import 'package:app_definitiva/features/inventory/presentation/new_product_screen.dart';
 import 'package:app_definitiva/l10n/app_localizations.dart';
@@ -13,9 +14,13 @@ import 'fake_product_repository.dart';
 Widget _app({
   required FakeProductRepository repository,
   required Widget home,
+  Future<String?> Function(BuildContext)? scanner,
 }) {
   return ProviderScope(
-    overrides: [productRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      productRepositoryProvider.overrideWithValue(repository),
+      if (scanner != null) barcodeScannerProvider.overrideWithValue(scanner),
+    ],
     child: MaterialApp(
       locale: const Locale('es'),
       localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
@@ -30,10 +35,12 @@ Future<void> _pumpNewProduct(
   WidgetTester tester,
   FakeProductRepository repository, {
   String locationType = 'tienda',
+  Future<String?> Function(BuildContext)? scanner,
 }) async {
   await tester.pumpWidget(
     _app(
       repository: repository,
+      scanner: scanner,
       home: NewProductScreen(locationType: locationType),
     ),
   );
@@ -755,5 +762,24 @@ void main() {
       },
     ]);
     expect(second['stock_minimo'], 2);
+  });
+
+  testWidgets('el escáner coloca el código en el campo de barras', (
+    tester,
+  ) async {
+    final repository = FakeProductRepository();
+    await _pumpNewProduct(
+      tester,
+      repository,
+      scanner: (_) async => '7771234567890',
+    );
+
+    await _tapVisible(tester, find.byKey(const Key('cameraBarcodeButton')));
+    await tester.pumpAndSettle();
+
+    final barcodeField = tester.widget<TextField>(
+      find.byKey(const Key('barcodeField')),
+    );
+    expect(barcodeField.controller?.text, '7771234567890');
   });
 }

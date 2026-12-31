@@ -9,6 +9,7 @@ import '../../catalog/data/catalog_sync.dart';
 import '../../company/data/company_repository.dart';
 import '../data/product_repository.dart';
 import 'advanced_tab.dart';
+import 'barcode_scanner_sheet.dart';
 import 'general_stock_tab.dart';
 import 'prices_tab.dart';
 
@@ -208,6 +209,21 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
 
   void _showComingSoon() {
     _showSnackMessage(AppLocalizations.of(context).navComingSoon);
+  }
+
+  Future<void> _scanBarcode() async {
+    final code = await ref.read(barcodeScannerProvider)(context);
+    if (code == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final duplicate = _barcodes.contains(code);
+    setState(() {
+      _barcodeController.text = code;
+      _formError = null;
+      _barcodeError = duplicate ? l10n.productBarcodeDuplicate : null;
+    });
+    if (!duplicate) {
+      _showSnackMessage(l10n.productScannerDone(code));
+    }
   }
 
   void _showSnackMessage(String message) {
@@ -1386,7 +1402,7 @@ class _NewProductScreenState extends ConsumerState<NewProductScreen> {
                   onSkuChanged: _onSkuChanged,
                   onGenerateSku: _generateSku,
                   onPhotoTap: _showComingSoon,
-                  onCameraTap: _showComingSoon,
+                  onCameraTap: _scanBarcode,
                   onGenerateBarcode: _generateBarcode,
                   onBarcodeChanged: _onBarcodeChanged,
                   onAddBarcode: _addBarcode,

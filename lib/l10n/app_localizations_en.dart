@@ -393,6 +393,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productBarcodeDuplicate => 'That code is already added.';
 
   @override
+  String get productScannerTitle => 'Scan barcode';
+
+  @override
+  String get productScannerHint => 'Point the camera at the barcode';
+
+  @override
+  String get productScannerError =>
+      'Camera unavailable. Check the permission or type the code.';
+
+  @override
+  String get productScannerClose => 'Close scanner';
+
+  @override
+  String productScannerDone(String code) {
+    return 'Scanned code: $code';
+  }
+
+  @override
   String get productCategoryLabel => 'Category';
 
   @override
