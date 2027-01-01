@@ -2215,6 +2215,234 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En almacén'**
   String get warehouseStatSkusHint;
+
+  /// No description provided for @transferTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferir stock'**
+  String get transferTitle;
+
+  /// No description provided for @transferOriginSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Origen: {name}'**
+  String transferOriginSubtitle(String name);
+
+  /// No description provided for @transferScanTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear código de barras'**
+  String get transferScanTooltip;
+
+  /// No description provided for @transferSelectProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir producto'**
+  String get transferSelectProduct;
+
+  /// No description provided for @transferChangeProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar producto'**
+  String get transferChangeProduct;
+
+  /// No description provided for @transferPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar producto a transferir'**
+  String get transferPickerTitle;
+
+  /// No description provided for @transferPickerSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o SKU...'**
+  String get transferPickerSearchHint;
+
+  /// No description provided for @transferPickerEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get transferPickerEmpty;
+
+  /// No description provided for @transferProductMetaUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad: {unit}'**
+  String transferProductMetaUnit(String unit);
+
+  /// No description provided for @transferAvailableInOrigin.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible en origen: {value}'**
+  String transferAvailableInOrigin(String value);
+
+  /// No description provided for @transferQuantityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad a transferir'**
+  String get transferQuantityTitle;
+
+  /// No description provided for @transferMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Máx: {value}'**
+  String transferMax(String value);
+
+  /// No description provided for @transferQuantityOf.
+  ///
+  /// In es, this message translates to:
+  /// **'/ {value}'**
+  String transferQuantityOf(String value);
+
+  /// No description provided for @transferQtyMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Máx'**
+  String get transferQtyMax;
+
+  /// No description provided for @transferOriginLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación de origen'**
+  String get transferOriginLabel;
+
+  /// No description provided for @transferDestinationLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación de destino'**
+  String get transferDestinationLabel;
+
+  /// No description provided for @transferCurrentStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock actual: {value}'**
+  String transferCurrentStock(String value);
+
+  /// No description provided for @transferLocationWithRack.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (Pasillo {rack})'**
+  String transferLocationWithRack(String name, String rack);
+
+  /// No description provided for @transferNoteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota (opcional)'**
+  String get transferNoteLabel;
+
+  /// No description provided for @transferNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Reposición de vitrina / pedido urgente'**
+  String get transferNoteHint;
+
+  /// No description provided for @transferCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get transferCancel;
+
+  /// No description provided for @transferConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar transferencia'**
+  String get transferConfirm;
+
+  /// No description provided for @transferSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia registrada'**
+  String get transferSuccess;
+
+  /// No description provided for @transferScanNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró un producto con ese código.'**
+  String get transferScanNotFound;
+
+  /// No description provided for @transferNoProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos disponibles.'**
+  String get transferNoProducts;
+
+  /// No description provided for @transferNeedTwoLocations.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas al menos dos ubicaciones para transferir.'**
+  String get transferNeedTwoLocations;
+
+  /// No description provided for @transferNoReason.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay un motivo disponible para esta transferencia.'**
+  String get transferNoReason;
+
+  /// No description provided for @transferStockError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el stock del producto.'**
+  String get transferStockError;
+
+  /// No description provided for @transferExpiredTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar transferencia con vencidos'**
+  String get transferExpiredTitle;
+
+  /// No description provided for @transferExpiredMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta transferencia incluye lotes vencidos. ¿Quieres continuar?'**
+  String get transferExpiredMessage;
+
+  /// No description provided for @transferExpiredConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get transferExpiredConfirm;
+
+  /// No description provided for @transferErrorInsufficientStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock insuficiente en la ubicación de origen.'**
+  String get transferErrorInsufficientStock;
+
+  /// No description provided for @transferErrorSameLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'El origen y el destino deben ser diferentes.'**
+  String get transferErrorSameLocation;
+
+  /// No description provided for @transferErrorTextRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una nota para este motivo.'**
+  String get transferErrorTextRequired;
+
+  /// No description provided for @transferErrorInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos de la transferencia no son válidos.'**
+  String get transferErrorInvalid;
+
+  /// No description provided for @transferErrorForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para transferir stock.'**
+  String get transferErrorForbidden;
+
+  /// No description provided for @transferErrorOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e inténtalo de nuevo.'**
+  String get transferErrorOffline;
+
+  /// No description provided for @transferErrorUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo registrar la transferencia. Inténtalo de nuevo.'**
+  String get transferErrorUnknown;
 }
 
 class _AppLocalizationsDelegate

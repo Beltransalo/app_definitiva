@@ -438,5 +438,79 @@
   "warehouseErrorForbidden": "You do not have permission to create warehouses",
   "warehouseErrorOffline": "You need an internet connection to create a warehouse",
   "warehouseErrorUnknown": "Could not create the warehouse. Please try again.",
-  "warehouseStatSkusHint": "In warehouse"
+  "warehouseStatSkusHint": "In warehouse",
+  "transferTitle": "Transfer stock",
+  "transferOriginSubtitle": "Origin: {name}",
+  "@transferOriginSubtitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "transferScanTooltip": "Scan barcode",
+  "transferSelectProduct": "Choose product",
+  "transferChangeProduct": "Change product",
+  "transferPickerTitle": "Select product to transfer",
+  "transferPickerSearchHint": "Search by name or SKU...",
+  "transferPickerEmpty": "No results",
+  "transferProductMetaUnit": "Unit: {unit}",
+  "@transferProductMetaUnit": {
+    "placeholders": {
+      "unit": { "type": "String" }
+    }
+  },
+  "transferAvailableInOrigin": "Available at origin: {value}",
+  "@transferAvailableInOrigin": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferQuantityTitle": "Quantity to transfer",
+  "transferMax": "Max: {value}",
+  "@transferMax": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferQuantityOf": "/ {value}",
+  "@transferQuantityOf": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferQtyMax": "Max",
+  "transferOriginLabel": "Origin location",
+  "transferDestinationLabel": "Destination location",
+  "transferCurrentStock": "Current stock: {value}",
+  "@transferCurrentStock": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferLocationWithRack": "{name} (Aisle {rack})",
+  "@transferLocationWithRack": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "rack": { "type": "String" }
+    }
+  },
+  "transferNoteLabel": "Note (optional)",
+  "transferNoteHint": "e.g. Shelf restock / urgent order",
+  "transferCancel": "Cancel",
+  "transferConfirm": "Confirm transfer",
+  "transferSuccess": "Transfer recorded",
+  "transferScanNotFound": "No product found for that code.",
+  "transferNoProducts": "No products available.",
+  "transferNeedTwoLocations": "You need at least two locations to transfer.",
+  "transferNoReason": "No reason is available for this transfer.",
+  "transferStockError": "Could not load product stock.",
+  "transferExpiredTitle": "Confirm transfer with expired lots",
+  "transferExpiredMessage": "This transfer includes expired lots. Do you want to continue?",
+  "transferExpiredConfirm": "Confirm",
+  "transferErrorInsufficientStock": "Insufficient stock at the origin location.",
+  "transferErrorSameLocation": "Origin and destination must be different.",
+  "transferErrorTextRequired": "Enter a note for this reason.",
+  "transferErrorInvalid": "The transfer data is not valid.",
+  "transferErrorForbidden": "You don't have permission to transfer stock.",
+  "transferErrorOffline": "No connection. Check your internet and try again.",
+  "transferErrorUnknown": "Could not record the transfer. Please try again."
 }

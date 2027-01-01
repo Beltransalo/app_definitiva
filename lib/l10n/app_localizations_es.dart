@@ -1159,4 +1159,142 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get warehouseStatSkusHint => 'En almacén';
+
+  @override
+  String get transferTitle => 'Transferir stock';
+
+  @override
+  String transferOriginSubtitle(String name) {
+    return 'Origen: $name';
+  }
+
+  @override
+  String get transferScanTooltip => 'Escanear código de barras';
+
+  @override
+  String get transferSelectProduct => 'Elegir producto';
+
+  @override
+  String get transferChangeProduct => 'Cambiar producto';
+
+  @override
+  String get transferPickerTitle => 'Seleccionar producto a transferir';
+
+  @override
+  String get transferPickerSearchHint => 'Buscar por nombre o SKU...';
+
+  @override
+  String get transferPickerEmpty => 'Sin resultados';
+
+  @override
+  String transferProductMetaUnit(String unit) {
+    return 'Unidad: $unit';
+  }
+
+  @override
+  String transferAvailableInOrigin(String value) {
+    return 'Disponible en origen: $value';
+  }
+
+  @override
+  String get transferQuantityTitle => 'Cantidad a transferir';
+
+  @override
+  String transferMax(String value) {
+    return 'Máx: $value';
+  }
+
+  @override
+  String transferQuantityOf(String value) {
+    return '/ $value';
+  }
+
+  @override
+  String get transferQtyMax => 'Máx';
+
+  @override
+  String get transferOriginLabel => 'Ubicación de origen';
+
+  @override
+  String get transferDestinationLabel => 'Ubicación de destino';
+
+  @override
+  String transferCurrentStock(String value) {
+    return 'Stock actual: $value';
+  }
+
+  @override
+  String transferLocationWithRack(String name, String rack) {
+    return '$name (Pasillo $rack)';
+  }
+
+  @override
+  String get transferNoteLabel => 'Nota (opcional)';
+
+  @override
+  String get transferNoteHint => 'Ej. Reposición de vitrina / pedido urgente';
+
+  @override
+  String get transferCancel => 'Cancelar';
+
+  @override
+  String get transferConfirm => 'Confirmar transferencia';
+
+  @override
+  String get transferSuccess => 'Transferencia registrada';
+
+  @override
+  String get transferScanNotFound =>
+      'No se encontró un producto con ese código.';
+
+  @override
+  String get transferNoProducts => 'No hay productos disponibles.';
+
+  @override
+  String get transferNeedTwoLocations =>
+      'Necesitas al menos dos ubicaciones para transferir.';
+
+  @override
+  String get transferNoReason =>
+      'No hay un motivo disponible para esta transferencia.';
+
+  @override
+  String get transferStockError => 'No se pudo cargar el stock del producto.';
+
+  @override
+  String get transferExpiredTitle => 'Confirmar transferencia con vencidos';
+
+  @override
+  String get transferExpiredMessage =>
+      'Esta transferencia incluye lotes vencidos. ¿Quieres continuar?';
+
+  @override
+  String get transferExpiredConfirm => 'Confirmar';
+
+  @override
+  String get transferErrorInsufficientStock =>
+      'Stock insuficiente en la ubicación de origen.';
+
+  @override
+  String get transferErrorSameLocation =>
+      'El origen y el destino deben ser diferentes.';
+
+  @override
+  String get transferErrorTextRequired => 'Escribe una nota para este motivo.';
+
+  @override
+  String get transferErrorInvalid =>
+      'Los datos de la transferencia no son válidos.';
+
+  @override
+  String get transferErrorForbidden =>
+      'No tienes permiso para transferir stock.';
+
+  @override
+  String get transferErrorOffline =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+
+  @override
+  String get transferErrorUnknown =>
+      'No se pudo registrar la transferencia. Inténtalo de nuevo.';
 }

@@ -14,6 +14,7 @@ import 'inventory_card.dart';
 import 'inventory_table.dart';
 import 'inventory_widgets.dart';
 import 'new_product_screen.dart';
+import 'transfer_screen.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
   const InventoryScreen({super.key, required this.membership});
@@ -73,6 +74,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NewProductScreen(locationType: locationType),
+      ),
+    );
+  }
+
+  void _openTransfer(InventoryList inventory) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TransferScreen(initialOrigenId: inventory.ubicacionId),
       ),
     );
   }
@@ -255,7 +264,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           _buildFloorValue(l10n, theme, inventory),
         ],
         const SizedBox(height: 10),
-        _buildQuickTools(l10n, theme),
+        _buildQuickTools(l10n, theme, inventory),
         const SizedBox(height: 10),
         _buildSearchRow(l10n, theme),
         const SizedBox(height: 10),
@@ -397,7 +406,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     );
   }
 
-  Widget _buildQuickTools(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildQuickTools(
+    AppLocalizations l10n,
+    ThemeData theme,
+    InventoryList inventory,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -423,7 +436,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             key: const Key('transferButton'),
             icon: Icons.swap_horiz,
             label: l10n.inventoryToolTransfer,
-            onTap: _showComingSoon,
+            onTap: () => _openTransfer(inventory),
           ),
         ),
         const SizedBox(width: 8),

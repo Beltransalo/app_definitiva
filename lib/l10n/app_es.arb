@@ -438,5 +438,79 @@
   "warehouseErrorForbidden": "No tienes permiso para crear almacenes",
   "warehouseErrorOffline": "Necesitas internet para crear un almacén",
   "warehouseErrorUnknown": "No se pudo crear el almacén. Inténtalo de nuevo.",
-  "warehouseStatSkusHint": "En almacén"
+  "warehouseStatSkusHint": "En almacén",
+  "transferTitle": "Transferir stock",
+  "transferOriginSubtitle": "Origen: {name}",
+  "@transferOriginSubtitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "transferScanTooltip": "Escanear código de barras",
+  "transferSelectProduct": "Elegir producto",
+  "transferChangeProduct": "Cambiar producto",
+  "transferPickerTitle": "Seleccionar producto a transferir",
+  "transferPickerSearchHint": "Buscar por nombre o SKU...",
+  "transferPickerEmpty": "Sin resultados",
+  "transferProductMetaUnit": "Unidad: {unit}",
+  "@transferProductMetaUnit": {
+    "placeholders": {
+      "unit": { "type": "String" }
+    }
+  },
+  "transferAvailableInOrigin": "Disponible en origen: {value}",
+  "@transferAvailableInOrigin": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferQuantityTitle": "Cantidad a transferir",
+  "transferMax": "Máx: {value}",
+  "@transferMax": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferQuantityOf": "/ {value}",
+  "@transferQuantityOf": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferQtyMax": "Máx",
+  "transferOriginLabel": "Ubicación de origen",
+  "transferDestinationLabel": "Ubicación de destino",
+  "transferCurrentStock": "Stock actual: {value}",
+  "@transferCurrentStock": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "transferLocationWithRack": "{name} (Pasillo {rack})",
+  "@transferLocationWithRack": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "rack": { "type": "String" }
+    }
+  },
+  "transferNoteLabel": "Nota (opcional)",
+  "transferNoteHint": "Ej. Reposición de vitrina / pedido urgente",
+  "transferCancel": "Cancelar",
+  "transferConfirm": "Confirmar transferencia",
+  "transferSuccess": "Transferencia registrada",
+  "transferScanNotFound": "No se encontró un producto con ese código.",
+  "transferNoProducts": "No hay productos disponibles.",
+  "transferNeedTwoLocations": "Necesitas al menos dos ubicaciones para transferir.",
+  "transferNoReason": "No hay un motivo disponible para esta transferencia.",
+  "transferStockError": "No se pudo cargar el stock del producto.",
+  "transferExpiredTitle": "Confirmar transferencia con vencidos",
+  "transferExpiredMessage": "Esta transferencia incluye lotes vencidos. ¿Quieres continuar?",
+  "transferExpiredConfirm": "Confirmar",
+  "transferErrorInsufficientStock": "Stock insuficiente en la ubicación de origen.",
+  "transferErrorSameLocation": "El origen y el destino deben ser diferentes.",
+  "transferErrorTextRequired": "Escribe una nota para este motivo.",
+  "transferErrorInvalid": "Los datos de la transferencia no son válidos.",
+  "transferErrorForbidden": "No tienes permiso para transferir stock.",
+  "transferErrorOffline": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+  "transferErrorUnknown": "No se pudo registrar la transferencia. Inténtalo de nuevo."
 }
