@@ -1109,13 +1109,7 @@ class _ProductPickerSheetState extends State<_ProductPickerSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final query = _query.trim().toLowerCase();
-    final filtered = widget.items.where((item) {
-      if (query.isEmpty) return true;
-      final nombre = item.nombre.toLowerCase();
-      final sku = item.sku?.toLowerCase() ?? '';
-      return nombre.contains(query) || sku.contains(query);
-    }).toList();
+    final filtered = filterInventoryItems(widget.items, texto: _query);
     final height = MediaQuery.sizeOf(context).height * 0.75;
     return SizedBox(
       height: height,
